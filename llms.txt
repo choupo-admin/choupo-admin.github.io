@@ -4,23 +4,34 @@
 
 > **Version.** This document describes the development line `Choupo-dev`, which https://www.choupo.org/app runs and which every assistant document here describes.  The latest stable release is `Choupo-2608`; the one page that describes that release instead of the development line is the model catalogue, https://www.choupo.org/models/ (static copy: https://www.choupo.org/llm/models.md).
 
-Two questions, one path each.  To answer whether Choupo does something (a unit, a calculation, a check), read the capability index: per concept it says what Choupo computes, what it only balances, what it only checks and what is missing, with a witness case.  To DESIGN a process, read the brief first and all of it: it is the contract for a case and ends with an index of task packs.  Read only the packs the design needs.  The reference documents are long and are for lookups a pack points to, not for reading end to end.
+Two questions, one path each.  To answer whether Choupo does something (a unit, a calculation, a check), read the capability index (short: one line per concept) and then only the section file it names: per concept that file says what Choupo computes, what it only balances, what it only checks and what is missing, with a witness case.  To DESIGN a process, read the brief first and all of it: it is the contract for a case and ends with an index of task packs.  Component names and binary pairs are listed in the catalogue page.  Read only the packs the design needs.  The reference documents are long and are for lookups a pack points to, not for reading end to end.
 
 ## Start here (the one entry; it routes every task)
 
 - [start-here.md](https://www.choupo.org/llm/start-here.md): read its first section and follow the route it gives
 
-## Prompts to give the assistant (three short ones: learn Choupo, learn the area, the task)
+## The one sentence a student pastes
 
 - [prompts.md](https://www.choupo.org/llm/prompts.md): Prompt for your AI assistant
 
-## Does Choupo do X?
+## Does Choupo do X? (an index; then one section file)
 
 - [capabilities.md](https://www.choupo.org/llm/capabilities.md): Capability index: does Choupo do X?
+- [heat-pressure.md](https://www.choupo.org/llm/capabilities/heat-pressure.md): Capabilities: Heat transfer, fluid flow, machines and bought sizes
+- [numerics-control.md](https://www.choupo.org/llm/capabilities/numerics-control.md): Capabilities: Solvers, optimisation, dynamics, control and diagnosis
+- [pharma-plant.md](https://www.choupo.org/llm/capabilities/pharma-plant.md): Capabilities: Pharmaceutical (oral solid dose) plant and batch manufacture
+- [plant-design.md](https://www.choupo.org/llm/capabilities/plant-design.md): Capabilities: Plot plan, drawings, equipment list, cost and economics
+- [properties.md](https://www.choupo.org/llm/capabilities/properties.md): Capabilities: Properties, thermodynamic models and data
+- [reactions.md](https://www.choupo.org/llm/capabilities/reactions.md): Capabilities: Reactors, kinetics and reaction mechanisms
+- [separations.md](https://www.choupo.org/llm/capabilities/separations.md): Capabilities: Flash, distillation, absorption, membranes, adsorption and solids
+
+## Is this component or binary pair in Choupo?
+
+- [catalogue.md](https://www.choupo.org/llm/catalogue.md): Choupo catalogue: component names and binary pairs
 
 ## Design a process: start here
 
-- [brief.md](https://www.choupo.org/llm/brief.md): Choupo assistant brief — read this first, all of it
+- [brief.md](https://www.choupo.org/llm/brief.md): Choupo assistant brief — the contract of a case; read all of it
 
 ## Task packs
 
@@ -43,22 +54,29 @@ Two questions, one path each.  To answer whether Choupo does something (a unit, 
 
 ## Optional: reference documents
 
+- [azeotropic-column.md](https://www.choupo.org/llm/reference/azeotropic-column.md): Designing an azeotropic column (stage 1 procedure)
+- [brief-sources.md](https://www.choupo.org/llm/reference/brief-sources.md): Sources of the assistant brief (for maintainers)
 - [case-layout.md](https://www.choupo.org/llm/reference/case-layout.md): Case layout — the folders + files a case is made of
+- [column-design.md](https://www.choupo.org/llm/reference/column-design.md): Designing a distillation column, stage 1 to stage 3: the order and the grammar
 - [components.md](https://www.choupo.org/llm/reference/components.md): Standard catalogue — what ships in `data/standards/`
 - [consistency.md](https://www.choupo.org/llm/reference/consistency.md): Data-consistency tests — *test the data, not just fit it*
 - [curation-protocol.md](https://www.choupo.org/llm/reference/curation-protocol.md): Curation protocol — building a case *with the student* when data is missing
 - [data-doctrine.md](https://www.choupo.org/llm/reference/data-doctrine.md): Data-governance doctrine — where every number lives, and why
+- [design-cost-detail.md](https://www.choupo.org/llm/reference/design-cost-detail.md): Design and costing: long detail (moved out of the design-cost pack)
 - [dict-syntax.md](https://www.choupo.org/llm/reference/dict-syntax.md): Dict syntax — the language a Choupo case is written in
+- [drivers-detail.md](https://www.choupo.org/llm/reference/drivers-detail.md): Drivers: long detail (moved out of the drivers pack)
 - [energy.md](https://www.choupo.org/llm/reference/energy.md): Energy: shaft work, heat duties, utilities, heat integration
 - [extending.md](https://www.choupo.org/llm/reference/extending.md): Extending Choupo — writing your own code (and sharing it)
 - [gui-credo.md](https://www.choupo.org/llm/reference/gui-credo.md): Choupo GUI Credo
 - [membrane-research.md](https://www.choupo.org/llm/reference/membrane-research.md): Membrane research with Choupo -- a quick start
+- [optimise-and-fit.md](https://www.choupo.org/llm/reference/optimise-and-fit.md): Optimise an existing process, fit a model to measured data: the engineer's path
 - [outer-drivers.md](https://www.choupo.org/llm/reference/outer-drivers.md): Outer drivers — the `system/outerDict` reference
 - [overview.md](https://www.choupo.org/llm/reference/overview.md): Choupo — Overview for an LLM helping a user
 - [patterns.md](https://www.choupo.org/llm/reference/patterns.md): Patterns — recipes for common case shapes
 - [pitfalls.md](https://www.choupo.org/llm/reference/pitfalls.md): Pitfalls — common mistakes when authoring a Choupo case
 - [registry-reference.md](https://www.choupo.org/llm/reference/registry-reference.md): Registry reference -- every unit type, operation, key and model, one line each
 - [schemas-reference.md](https://www.choupo.org/llm/reference/schemas-reference.md): Schemas reference — the shipped operations that carry a JSON schema
+- [separations-detail.md](https://www.choupo.org/llm/reference/separations-detail.md): Separations: long detail (moved out of the separations pack)
 - [stream-state.md](https://www.choupo.org/llm/reference/stream-state.md): Stream state — what a `0/<stream>` file may say
 - [thermo.md](https://www.choupo.org/llm/reference/thermo.md): thermoPhysPropDict — declaring the thermophysical system
 - [thermophysical-properties.md](https://www.choupo.org/llm/reference/thermophysical-properties.md): Liquid properties: where a unit's density, viscosity, surface tension and diffusivity come from

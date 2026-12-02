@@ -1,8 +1,8 @@
 # Choupo model catalogue
 
-> **Version.** This catalogue describes the stable release `Choupo-2608`, NOT the development line `Choupo-dev` that https://www.choupo.org/app and the other assistant documents describe: a model added since that release may be missing here.  For the development line, read https://www.choupo.org/llm/reference/thermo.md and https://www.choupo.org/llm/reference/unit-ops.md.
+> **Version.** This catalogue describes the development line (`Choupo-dev`), as do https://www.choupo.org/app and the other assistant documents; entries marked `since: dev` postdate the latest release `Choupo-2608`.  For the development line, read https://www.choupo.org/llm/reference/thermo.md and https://www.choupo.org/llm/reference/unit-ops.md.
 
-Generated from `generated/modelsCatalogue.json` (the same data the interactive page https://www.choupo.org/models/ draws).  Note of the catalogue: Hand-curated from the explicit registerBuiltins() factories in src/ and from the data/standards/ tree. Only models that are actually registered/wired are listed (no roadmap items); retired keys (e.g. outerDict fitBinaryPair, which throws) are excluded. It is NOT machine-generated -- it used to say so, while nine databank paths pointed at directories retired by the 2026-07-16 tree migrations and one count described a directory that now holds no records at all. bin/curate/check_models_catalogue.py now recomputes every source path and every databank count from the tree on each runTests, so the claim is checked rather than asserted.
+Generated from `generated/modelsCatalogue.json` (the same data the interactive page https://www.choupo.org/models/ draws).  Note of the catalogue: `release` names the latest release; the catalogue describes the development line (main): each entry with a source carries `since` (the release that already held its source file, or "dev"). Hand-curated from the explicit registerBuiltins() factories in src/ and from the data/standards/ tree. Only models that are actually registered/wired are listed (no roadmap items); retired keys (e.g. outerDict fitBinaryPair, which throws) are excluded. It is NOT machine-generated -- it used to say so, while nine databank paths pointed at directories retired by the 2026-07-16 tree migrations and one count described a directory that now holds no records at all. bin/curate/check_models_catalogue.py now recomputes every source path and every databank count from the tree on each runTests, so the claim is checked rather than asserted.
 
 ## activityModel
 
@@ -160,6 +160,18 @@ Generated from `generated/modelsCatalogue.json` (the same data the interactive p
 | `PID` | PID controller block | choupoCtrl | None | `src/control/PIDController.cpp` | `tutorials/ctrl/ctrl01_cstr_temp_control`, `tutorials/ctrl/ctrl02_disturbance_rejection`, `tutorials/ctrl/ctrl03_adaptive_disturbance` |
 | `Schedule` | Schedule (setpoint programme) controller | choupoCtrl | None | `src/control/ScheduleController.cpp` |  |
 | `Signal` | Signal-source controller block | choupoCtrl | None | `src/control/SignalController.cpp` |  |
+| `agitatedVessel` | Agitated vessel | choupoSolve | None | `src/unitOperations/agitation/AgitatedVessel.cpp` | `tutorials/steady/hydraulics/agitation03_shear_thickening_refused` |
+| `cakeFilter` | Cake filter | choupoSolve | None | `src/unitOperations/solids/CakeFilter.cpp` | `tutorials/steady/solids/filter04_leafFilter_sameAsFiltrateWash` |
+| `classifier` | Classifier (solids) | choupoSolve | None | `src/unitOperations/solids/Classifier.cpp` | `tutorials/steady/solids/circuit01_herbstFuerstenau_closedCircuit` |
+| `convectiveDryer` | Convective dryer | choupoSolve | None | `src/unitOperations/heatTransfer/ConvectiveDryer.cpp` | `tutorials/steady/drying/convDryer01_sugar_curve` |
+| `coolingTower` | Cooling tower | choupoSolve | None | `src/unitOperations/heatTransfer/CoolingTower.cpp` | `tutorials/steady/heat/coolingTower01_merkel` |
+| `hydrocyclone` | Hydrocyclone | choupoSolve | None | `src/unitOperations/solids/Hydrocyclone.cpp` | `tutorials/steady/solids/hydrocyclone01_quartz_willsTable91` |
+| `mill` | Mill (size reduction) | choupoSolve | None | `src/unitOperations/solids/Mill.cpp` | `tutorials/steady/solids/circuit01_herbstFuerstenau_closedCircuit` |
+| `pressureExchanger` | Pressure exchanger (energy recovery) | choupoSolve | None | `src/unitOperations/rotating/PressureExchanger.cpp` | `tutorials/steady/membranes/membrane27_swro_energy_recovery` |
+| `screen` | Screen (solids) | choupoSolve | None | `src/unitOperations/solids/Screen.cpp` | `tutorials/steady/solids/screen01_dolomite_karra` |
+| `sedimentingCentrifuge` | Sedimenting centrifuge | choupoSolve | None | `src/unitOperations/solids/SedimentingCentrifuge.cpp` | `tutorials/steady/solids/centrifuge02_discStack_sigmaIdentity` |
+| `storageTank` | Storage tank | choupoSolve | None | `src/unitOperations/storage/StorageTank.cpp` | `tutorials/steady/reactors/ammonia03_quench_converter` |
+| `thickener` | Thickener | choupoSolve | None | `src/unitOperations/solids/Thickener.cpp` | `tutorials/steady/solids/thickener01_settlingTest_talmageFitch` |
 
 ## databank
 
@@ -169,7 +181,7 @@ Generated from `generated/modelsCatalogue.json` (the same data the interactive p
 | `species` | Aqueous / gas / solid model-species records | 250 | `data/standards/species/` |
 | `chemistry` | Equilibrium reaction records (dissolution, association, gas-liquid) | 233 | `data/standards/chemistry/` |
 | `conventions` | Versioned convention profiles (identity of a parameterisation) | 4 | `data/standards/conventions/` |
-| `parameters.NRTL` | NRTL binary-interaction pairs (public catalogue) | 793 | `data/standards/parameters/NRTL/` |
+| `parameters.NRTL` | NRTL binary-interaction pairs (public catalogue) | 794 | `data/standards/parameters/NRTL/` |
 | `parameters.UNIQUAC` | UNIQUAC binary-interaction pairs (public catalogue) | 374 | `data/standards/parameters/UNIQUAC/` |
 | `parameters.UNIFAC` | UNIFAC group-interaction tables | 2 | `data/standards/parameters/UNIFAC/` |
 | `parameters.UNIFACDortmund` | Modified UNIFAC (Dortmund) group tables, as printed in Gmehling, Li & Schiller 1993 | 2 | `data/standards/parameters/UNIFACDortmund/` |
