@@ -1,7 +1,7 @@
 {
  "definition": "every line (comments and blanks included) of every git-tracked UTF-8 text file",
  "totalFiles": 64474,
- "totalLines": 5894481,
+ "totalLines": 5894489,
  "groupEstimateCompounds": 28447,
  "buckets": {
   "engineCpp": {
@@ -52,7 +52,7 @@
   "rest": {
    "label": "build, scripts, site and the rest",
    "files": 324,
-   "lines": 137787
+   "lines": 137795
   }
  }
 }
