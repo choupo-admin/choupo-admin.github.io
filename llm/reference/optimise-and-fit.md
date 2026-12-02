@@ -1,6 +1,6 @@
 # Optimise an existing process, fit a model to measured data: the engineer's path
 
-> **Version.** This document describes the development line `Choupo-dev`, which https://www.choupo.org/app runs and which every assistant document here describes.  The latest stable release is `Choupo-2608`; the one page that describes that release instead of the development line is the model catalogue, https://www.choupo.org/models/ (static copy: https://www.choupo.org/llm/models.md).
+> **Version.** This document describes the development line `Choupo-dev`, which https://www.choupo.org/app runs and which every assistant document here describes.  The latest stable release is `Choupo-2612`; the one page that describes that release instead of the development line is the model catalogue, https://www.choupo.org/models/ (static copy: https://www.choupo.org/llm/models.md).
 
 Read after `start-here.md` when the user's use is OPTIMISE or FIT, and ALWAYS
 when the user is an engineer who brings plant or laboratory data.  An engineer
