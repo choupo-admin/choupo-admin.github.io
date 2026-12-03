@@ -1,13 +1,13 @@
 {
  "definition": "every line (comments and blanks included) of every git-tracked UTF-8 text file",
  "totalFiles": 64474,
- "totalLines": 5894496,
+ "totalLines": 5894520,
  "groupEstimateCompounds": 28447,
  "buckets": {
   "engineCpp": {
    "label": "engine C++ (src/)",
    "files": 1152,
-   "lines": 367947
+   "lines": 367971
   },
   "gui": {
    "label": "browser GUI (TypeScript/React)",
