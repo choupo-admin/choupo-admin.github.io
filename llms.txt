@@ -1,0 +1,121 @@
+# Choupo
+
+> Point the assistant at https://www.choupo.org/llm/start-here.md: it is the ONE entry and routes every task.  Choupo is an open-source, glass-box chemical process simulator (C++17, GPL-3.0-or-later) that runs in the browser at https://www.choupo.org/app; the documents below teach an AI assistant to design a process and write it as a Choupo case.
+
+> **Version.** This document describes the development line `Choupo-dev`, which https://www.choupo.org/app runs and which every assistant document here describes.  The latest stable release is `Choupo-2612`; the one page that describes that release instead of the development line is the model catalogue, https://www.choupo.org/models/ (static copy: https://www.choupo.org/llm/models.md).
+
+Two questions, one path each.  To answer whether Choupo does something (a unit, a calculation, a check), read the capability index (short: one line per concept) and then only the section file it names: per concept that file says what Choupo computes, what it only balances, what it only checks and what is missing, with a witness case.  To DESIGN a process, read the brief first and all of it: it is the contract for a case and ends with an index of task packs.  Component names and binary pairs are listed in the catalogue page.  Read only the packs the design needs.  The reference documents are long and are for lookups a pack points to, not for reading end to end.
+
+## Start here (the one entry; it routes every task)
+
+- [start-here.md](https://www.choupo.org/llm/start-here.md): read its first section and follow the route it gives
+
+## The one sentence a student pastes
+
+- [prompts.md](https://www.choupo.org/llm/prompts.md): Prompt for your AI assistant
+
+## Task already named? One file holds the contract, the pack, the keys and a case that runs
+
+- [core-flowsheet.md](https://www.choupo.org/llm/bundles/core-flowsheet.md): Choupo bundle: a flowsheet: feeds, units, flashes, columns, reactors, heat and pressure
+- [design-cost.md](https://www.choupo.org/llm/bundles/design-cost.md): Choupo bundle: sizing, costing and economics of a case that already runs (stage 3)
+- [electrolytes-solids.md](https://www.choupo.org/llm/bundles/electrolytes-solids.md): Choupo bundle: salts in water, speciation, precipitation, crystallisers, filters and other solids units
+- [properties-fit.md](https://www.choupo.org/llm/bundles/properties-fit.md): Choupo bundle: a component or binary pair Choupo lacks, a fit to the student's measured data, a property or a diagram
+
+## Does Choupo do X? (an index; then one section file)
+
+- [capabilities.md](https://www.choupo.org/llm/capabilities.md): Capability index: does Choupo do X?
+- [heat-pressure.md](https://www.choupo.org/llm/capabilities/heat-pressure.md): Capabilities: Heat transfer, fluid flow, machines and bought sizes
+- [numerics-control.md](https://www.choupo.org/llm/capabilities/numerics-control.md): Capabilities: Solvers, optimisation, dynamics, control and diagnosis
+- [pharma-plant.md](https://www.choupo.org/llm/capabilities/pharma-plant.md): Capabilities: Pharmaceutical (oral solid dose) plant and batch manufacture
+- [plant-design.md](https://www.choupo.org/llm/capabilities/plant-design.md): Capabilities: Plot plan, drawings, equipment list, cost and economics
+- [properties-models.md](https://www.choupo.org/llm/capabilities/properties-models.md): Capabilities: Phase diagrams (ternary maps, envelopes), mixture models and fits (the `props` bench)
+- [properties.md](https://www.choupo.org/llm/capabilities/properties.md): Capabilities: Property sources, measured data and case views (residue curves, petroleum cuts, estimates)
+- [reactions.md](https://www.choupo.org/llm/capabilities/reactions.md): Capabilities: Reactors, kinetics and reaction mechanisms
+- [separations.md](https://www.choupo.org/llm/capabilities/separations.md): Capabilities: Flash, distillation, absorption, membranes, adsorption and solids
+
+## Is this component or binary pair in Choupo?
+
+- [catalogue.md](https://www.choupo.org/llm/catalogue.md): Choupo catalogue: component names and binary pairs
+- [catalogue-components.md](https://www.choupo.org/llm/catalogue-components.md): Choupo catalogue: Components and aliases
+- [catalogue-electrolytes.md](https://www.choupo.org/llm/catalogue-electrolytes.md): Choupo catalogue: Aqueous species and electrolyte parameters
+- [catalogue-eos.md](https://www.choupo.org/llm/catalogue-eos.md): Choupo catalogue: Equations of state and design names
+- [catalogue-henry.md](https://www.choupo.org/llm/catalogue-henry.md): Choupo catalogue: Henry constants
+- [catalogue-nrtl.md](https://www.choupo.org/llm/catalogue-nrtl.md): Choupo catalogue: NRTL pairs
+- [catalogue-uniquac.md](https://www.choupo.org/llm/catalogue-uniquac.md): Choupo catalogue: UNIQUAC pairs
+- [catalogue-wilson.md](https://www.choupo.org/llm/catalogue-wilson.md): Choupo catalogue: Wilson pairs
+
+## Learn a method (which EduTool teaches it?)
+
+- [edutools.md](https://www.choupo.org/llm/edutools.md): Choupo EduTools: the catalogue of teaching tools
+
+## Design a process: start here
+
+- [brief.md](https://www.choupo.org/llm/brief.md): Choupo brief — the contract of a case
+
+## Task packs
+
+- [batch-plant-example.md](https://www.choupo.org/llm/packs/batch-plant-example.md): Pack: a batch plant, the minimal example (RUN; copy, then change)
+- [batch-plant.md](https://www.choupo.org/llm/packs/batch-plant.md): Pack: a batch plant (tablets): batch plan, machines, clean utilities, quotes, crew
+- [design-cost.md](https://www.choupo.org/llm/packs/design-cost.md): Pack: equipment sizing, costing and economics (CAPEX, OPEX, NPV)
+- [drivers.md](https://www.choupo.org/llm/packs/drivers.md): Pack: drivers (sweeps, design specs, optimisation, Pareto fronts: `system/outerDict`)
+- [electrolytes.md](https://www.choupo.org/llm/packs/electrolytes.md): Pack: electrolytes (salts in water: activity, speciation, precipitation, evaporation and crystallisation of brines)
+- [heat.md](https://www.choupo.org/llm/packs/heat.md): Pack: heat transfer (heaters, exchangers, boilers and condensers, utilities, pinch)
+- [layout.md](https://www.choupo.org/llm/packs/layout.md): Pack: plant layout (plot plan) and the GMP building interior
+- [membranes.md](https://www.choupo.org/llm/packs/membranes.md): Pack: membranes (NF, RO, UF modules, plants of stages, energy recovery, electrodialysis)
+- [pharmaceutical.md](https://www.choupo.org/llm/packs/pharmaceutical.md): Pack: a tablet plant from a drug and a dose
+- [pressure.md](https://www.choupo.org/llm/packs/pressure.md): Pack: pressure changers (pump, compressor, turbine, valve, pipe)
+- [properties.md](https://www.choupo.org/llm/packs/properties.md): Pack: properties -- a component or a binary pair Choupo does not have
+- [props.md](https://www.choupo.org/llm/packs/props.md): Pack: props bench (choupoProps: evaluate, scan and verify properties, no flowsheet)
+- [reactors.md](https://www.choupo.org/llm/packs/reactors.md): Pack: reactors and kinetics
+- [recycles.md](https://www.choupo.org/llm/packs/recycles.md): Pack: recycles (loops in a steady flowsheet)
+- [separations.md](https://www.choupo.org/llm/packs/separations.md): Pack: separations (columns, absorbers, strippers, extraction, drums)
+- [solids.md](https://www.choupo.org/llm/packs/solids.md): Pack: solids (gas-solid separation, size distributions, milling, solid-liquid separation, drying, crystallisation)
+- [transient.md](https://www.choupo.org/llm/packs/transient.md): Pack: transient simulation (batch vessels and recipes, start-up and disturbance, control)
+
+## Every file of the student path, with its size and a Copy button
+
+- [Manual for your assistant](https://www.choupo.org/llm/): the page a student opens when an assistant cannot open or finish a file
+
+## Optional: reference documents
+
+- [azeotropic-column.md](https://www.choupo.org/llm/reference/azeotropic-column.md): Designing an azeotropic column (stage 1 procedure)
+- [brief-sources.md](https://www.choupo.org/llm/reference/brief-sources.md): Sources of the assistant brief (for maintainers)
+- [case-layout.md](https://www.choupo.org/llm/reference/case-layout.md): Case layout — the folders + files a case is made of
+- [column-design.md](https://www.choupo.org/llm/reference/column-design.md): Designing a distillation column, stage 1 to stage 3: the order and the grammar
+- [components.md](https://www.choupo.org/llm/reference/components.md): Standard catalogue — what ships in `data/standards/`
+- [consistency.md](https://www.choupo.org/llm/reference/consistency.md): Data-consistency tests — *test the data, not just fit it*
+- [curation-protocol.md](https://www.choupo.org/llm/reference/curation-protocol.md): Curation protocol — building a case *with the student* when data is missing
+- [data-doctrine.md](https://www.choupo.org/llm/reference/data-doctrine.md): Data-governance doctrine — where every number lives, and why
+- [design-cost-detail.md](https://www.choupo.org/llm/reference/design-cost-detail.md): Design and costing: long detail (moved out of the design-cost pack)
+- [dict-syntax.md](https://www.choupo.org/llm/reference/dict-syntax.md): Dict syntax — the language a Choupo case is written in
+- [drivers-detail.md](https://www.choupo.org/llm/reference/drivers-detail.md): Drivers: long detail (moved out of the drivers pack)
+- [energy.md](https://www.choupo.org/llm/reference/energy.md): Energy: shaft work, heat duties, utilities, heat integration
+- [extending.md](https://www.choupo.org/llm/reference/extending.md): Extending Choupo — writing your own code (and sharing it)
+- [first-run.md](https://www.choupo.org/llm/reference/first-run.md): First run: the files of a minimal case, for a student with a checkout
+- [gui-credo.md](https://www.choupo.org/llm/reference/gui-credo.md): Choupo GUI Credo
+- [membrane-research.md](https://www.choupo.org/llm/reference/membrane-research.md): Membrane research with Choupo -- a quick start
+- [optimise-and-fit.md](https://www.choupo.org/llm/reference/optimise-and-fit.md): Optimise an existing process, fit a model to measured data: the engineer's path
+- [outer-drivers.md](https://www.choupo.org/llm/reference/outer-drivers.md): Outer drivers — the `system/outerDict` reference
+- [overview.md](https://www.choupo.org/llm/reference/overview.md): Choupo — Overview for an LLM helping a user
+- [patterns.md](https://www.choupo.org/llm/reference/patterns.md): Patterns — recipes for common case shapes
+- [pitfalls.md](https://www.choupo.org/llm/reference/pitfalls.md): Pitfalls — common mistakes when authoring a Choupo case
+- [registry-reference-props-a-f.md](https://www.choupo.org/llm/reference/registry-reference-props-a-f.md): Registry reference: Property operations (choupoProps `type`), activityCoefficients to fitParameters
+- [registry-reference-props-f-p.md](https://www.choupo.org/llm/reference/registry-reference-props-f-p.md): Registry reference: Property operations (choupoProps `type`), flashSpec to polarisationIndex
+- [registry-reference-props-p-v.md](https://www.choupo.org/llm/reference/registry-reference-props-p-v.md): Registry reference: Property operations (choupoProps `type`), poreTransport to vleConsistency
+- [registry-reference-units-a-d.md](https://www.choupo.org/llm/reference/registry-reference-units-a-d.md): Registry reference: Steady units (choupoSolve flowsheetDict `type`), absorber to dewT
+- [registry-reference-units-d-m.md](https://www.choupo.org/llm/reference/registry-reference-units-d-m.md): Registry reference: Steady units (choupoSolve flowsheetDict `type`), distillationColumn to mixer
+- [registry-reference-units-m-v.md](https://www.choupo.org/llm/reference/registry-reference-units-m-v.md): Registry reference: Steady units (choupoSolve flowsheetDict `type`), multiStreamHX to valve
+- [registry-reference.md](https://www.choupo.org/llm/reference/registry-reference.md): Registry reference -- every unit type, operation, key and model, one line each
+- [schemas-reference.md](https://www.choupo.org/llm/reference/schemas-reference.md): Schemas reference — the shipped operations that carry a JSON schema
+- [separations-detail.md](https://www.choupo.org/llm/reference/separations-detail.md): Separations: long detail (moved out of the separations pack)
+- [stream-state.md](https://www.choupo.org/llm/reference/stream-state.md): Stream state — what a `0/<stream>` file may say
+- [thermo.md](https://www.choupo.org/llm/reference/thermo.md): thermoPhysPropDict — declaring the thermophysical system
+- [thermophysical-properties.md](https://www.choupo.org/llm/reference/thermophysical-properties.md): Liquid properties: where a unit's density, viscosity, surface tension and diffusivity come from
+- [unit-ops.md](https://www.choupo.org/llm/reference/unit-ops.md): Unit-op catalogue — every shipped type, what it does, how to write it
+- [validating-against-data.md](https://www.choupo.org/llm/reference/validating-against-data.md): Validating a case against measured data — and diagnosing what is wrong
+- [models.md](https://www.choupo.org/llm/models.md): Choupo model catalogue (static; describes the stable release it names, not the development line)
+
+## Optional: the project
+
+- [Repository](https://github.com/choupo-admin/choupo): source, tutorial cases and data (GPL-3.0-or-later)
+- [The app](https://www.choupo.org/app/): run a case in the browser

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Choupo releases: the current stable release, the Choupo-dev development line, how to cite the exact version, and the release history.">
+<title>Releases | Choupo</title>
+<link rel="icon" href="/logo2-mark.png">
+<link rel="stylesheet" href="/theme.css">
+<script>
+/* C579: the public site has ONE fixed palette (Vitor, 12-01): the ORIGINAL Choupo look; the dark band stays, the lower sections follow the system colour scheme.  Only the simulator app lets the user change colours.
+   No selector, no localStorage.  The pair is stamped here, the ONE place; the browser-chrome colour is its generated --theme-color (site/theme.css). */
+(function () {
+  var d = document.documentElement;
+  d.setAttribute("data-palette", "original-choupo");
+  d.setAttribute("data-mode", "auto");  /* light roles; the dark ones under prefers-color-scheme (generated) */
+  var mt = document.querySelector('meta[name="theme-color"]');
+  if (!mt) { mt = document.createElement("meta"); mt.name = "theme-color"; document.head.appendChild(mt); }
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  mt.content = getComputedStyle(d).getPropertyValue(dark ? "--theme-color-dark" : "--theme-color").trim();
+})();
+</script>
+
+<style>
+  /*  C579: --night --paper --ink --teal-bright --teal-ink come from theme.css; the page-local --teal is retired into --teal-ink.  */
+  :root { --teal:var(--teal-ink); }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 "Inter",system-ui,sans-serif; color:var(--ink); background:var(--paper); }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 22px; }
+  .nav { position:sticky; top:0; z-index:20; color:var(--band-bright); background:var(--nav-bg); backdrop-filter:blur(6px); }
+  .nav-inner { min-height:60px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+  .brand { display:flex; align-items:center; gap:10px; color:var(--band-bright); font-weight:800; letter-spacing:.06em; text-decoration:none; }
+  .brand img { height:30px; }
+  .nav-links { display:flex; gap:20px; align-items:center; }
+  /*  `:not(.button)` -- `.nav-links a` (0,2,0) outranks `.button` (0,1,0), so
+      the header CTA was painted the nav LINK grey instead of its own label
+      colour.  Same defect as site/index.html, where it measured 1.30:1. */
+  .nav-links a:not(.button) { color:var(--band-soft); font-size:14px; font-weight:650; text-decoration:none; }
+  .nav-links a:not(.button):hover { color:var(--band-bright); }
+  header.head { color:var(--band-bright); background:var(--night); padding:56px 0 40px; }
+  .eyebrow { margin:0 0 10px; color:var(--teal-bright); font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; }
+  h1 { margin:0; font-size:44px; line-height:1.05; }
+  .sub { max-width:760px; margin:14px 0 0; color:var(--band-soft); font-size:17px; }
+  main { padding:8px 0 80px; }
+  .rel { padding:38px 0 8px; }
+  .rel h2 { margin:0 0 4px; font-size:26px; }
+  .rel .when { color:var(--muted); font-size:14px; margin:0 0 12px; }
+  .card { background:var(--white); border:1px solid var(--line); border-radius:12px; padding:26px 28px; }
+  .card p { margin:10px 0; }
+  .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
+  .button { display:inline-block; border-radius:8px; padding:10px 18px; font-weight:700; font-size:14px;
+    text-decoration:none; background:var(--teal); color:var(--on-teal); }
+  .button.light { background:var(--panel); color:var(--teal); border:1px solid var(--line); }
+  pre.cite { white-space:pre-wrap; padding:16px 18px; border-radius:10px; background:var(--paper);
+    border:1px solid var(--line); font-size:14.5px; }
+  ul.history { list-style:none; margin:14px 0 0; padding:0; }
+  ul.history li { padding:12px 0; border-bottom:1px solid var(--line); }
+  /*  A CHIP THAT SETS A BACKGROUND MUST SET ITS FOREGROUND.  `code` painted a
+      near-white chip and INHERITED whatever text colour surrounded it -- so
+      every <code> inside the dark `header.head` (.sub is var(--band-soft)) rendered
+      pale grey on near-white: 1.45:1, measured.  In the light cards the same
+      rule happened to inherit the body colour and looked fine, which is why
+      it survived.
+      Declaring the colour fixes the dark header (14.17:1) and leaves the cards
+      where they already were. */
+  code { font:13px/1.4 "JetBrains Mono",Consolas,monospace; color:var(--ink); background:var(--panel); border-radius:4px; padding:1px 5px; }
+  /*  `.text-link` HAD NO RULE ON THIS PAGE.  It is styled in site/index.html
+      only, so the release link in the dark header fell back to the browser's
+      default unvisited blue (the UA default) on --night: 1.95:1, the worst pair on
+      the page and invisible in practice.  A class that exists in the markup
+      and nowhere in the stylesheet is not a style, it is a default. */
+  .text-link { color:var(--teal-bright); font-weight:800; }
+  .head .text-link { color:var(--teal-bright); }
+  footer { padding:30px 0; color:var(--band-dim); background:var(--deep); font-size:13px; }
+  footer a { color:var(--band-ink); }
+  @media (max-width:760px){ h1{font-size:34px;} .card{padding:20px;} }
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap nav-inner">
+  <a class="brand" href="/"><img src="/logo2-mark.png" alt=""><span>CHOUPO</span></a>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/models/">Models</a>
+    <a href="https://github.com/choupo-admin/choupo" target="_blank" rel="noopener">Source</a>
+    <a class="button" href="/app/" target="choupo-app" rel="noopener" style="padding:8px 14px">Open Choupo</a>
+  </div>
+</div></nav>
+
+<header class="head"><div class="wrap">
+  <p class="eyebrow">Versions</p>
+  <h1>Releases</h1>
+  <p class="sub"><code>Choupo-dev</code> is the continuously-updated
+  latest — no pre-announced target version, OpenFOAM-dev style — and it is
+  what <code>choupo.org/app</code> runs by default.  Periodically, a
+  snapshot of it becomes an immutable dated stable release (public name
+  <code>Choupo-YYMM</code>, immutable git tag <code>vYYMM</code>).
+  Each stable release keeps a frozen, never-touched copy of the app at
+  <code>/vYYMM/app/</code>: the URL you cite, teach from, and archive.
+  <a class="text-link" href="/v2608/app/" target="choupo-release">Choupo-2608's
+  copy</a> carries and loads its own engine, which was not true when the
+  release was cut: the bundle asked for the solver at the SITE ROOT, so it
+  would have computed with the development engine while showing you 2608 —
+  true of Choupo-2607's copy as well, so no frozen release had ever run its
+  own solver.  The packaging was fixed on the release line, and the tag
+  <code>v2608</code> names the commit the copy served here was built from.</p>
+</div></header>
+
+<main>
+  <section class="rel wrap" id="stable">
+    <h2><span data-inv="release">Choupo-2612</span> — current stable release</h2>
+    <p class="when">Released 2&nbsp;December&nbsp;2026 · tag <code>v2612</code></p>
+    <div class="card">
+      <p>Four solver binaries (steady, batch, dynamic + control, properties),
+      <span data-inv="unitOperations">61</span> unit-operation models, a curated
+      thermodynamic catalogue (<span data-inv="components">656</span> components,
+      <span data-inv="henryPairs">486</span> Henry pairs, Pitzer and
+      electrolyte-NRTL sets),
+      <span data-inv="runnableCases">757</span> runnable tutorials, and the three-level conservation discipline —
+      mass, per-element atoms and energy — with the element balance emitted
+      by default on every converged steady run.  Runs natively (C++17, zero
+      dependencies) and in the browser via WebAssembly.</p>
+      <div class="actions">
+        <a class="button" href="/v2612/app/" target="choupo-release" rel="noopener">Run Choupo-2612 (frozen)</a>
+        <a class="button light" href="https://github.com/choupo-admin/choupo/releases/tag/v2612" target="_blank" rel="noopener">Release notes &amp; source (v2612)</a>
+        <a class="button light" href="https://github.com/choupo-admin/choupo" target="_blank" rel="noopener">Repository (main)</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="rel wrap" id="dev">
+    <h2>Development line — Choupo-dev</h2>
+    <p class="when">The continuously-updated latest · no pinned target version · branch <code>main</code></p>
+    <div class="card">
+      <p><strong>The app at <a href="/app/" target="choupo-app">choupo.org/app</a>
+      runs this line by default</strong> — a browser app has no install, so
+      visitors get the newest Choupo, clearly badged
+      <code>Choupo-dev · &lt;commit&gt;</code> in the top bar.  No stability
+      promises: cases, results and interfaces may shift between commits;
+      cite and teach from the tagged stable release above.</p>
+      <div class="actions">
+        <a class="button" href="/app/" target="choupo-app" rel="noopener">Run Choupo-dev (latest)</a>
+        <a class="button light" href="https://github.com/choupo-admin/choupo/tree/main" target="_blank" rel="noopener">View on GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="rel wrap" id="cite">
+    <h2>Cite Choupo</h2>
+    <p class="when">Make the exact software version part of the scientific record.</p>
+    <div class="card">
+      <p>A moving branch is not a citable object — cite the versioned
+      release you actually used:</p>
+      <pre class="cite"><span data-inv="citationRendered">Geraldes, V. (2026). Choupo — Open-source Chemical Process Simulator (version 2612) [Computer software]. https://www.choupo.org/</span></pre>
+      <div class="actions">
+        <a class="button light" href="https://github.com/choupo-admin/choupo/blob/v2612/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a>
+        <a class="button light" href="https://github.com/choupo-admin/choupo/releases" target="_blank" rel="noopener">All versioned releases</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="rel wrap" id="history">
+    <h2>Release history</h2>
+    <ul class="history">
+      <li><strong>Choupo-2612</strong> &mdash; released 2&nbsp;December&nbsp;2026.
+        The December line: columns with two liquid phases on stages, the column
+        as equipment, an analytic MESH Jacobian, minimum reflux of azeotropic
+        columns, AI-assisted case creation, user colour themes.
+        <a href="https://github.com/choupo-admin/choupo/releases/tag/v2612" target="_blank" rel="noopener">Announcement &amp; notes</a></li>
+      <li><strong>Choupo-2608</strong> — released 2&nbsp;September&nbsp;2026.
+        The August line: verification as the product's spine, batch membranes,
+        a structured MESH Newton, ice as a phase, and every EduTool symbol
+        glossed against the engine.  <em>Historical: superseded by
+        Choupo-2612.  The first public version; its known limitations are
+        corrected in 2612.</em>
+        <a href="https://github.com/choupo-admin/choupo/releases/tag/v2608" target="_blank" rel="noopener">Announcement &amp; notes</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  Choupo is free and open source, distributed under the
+  <a href="https://github.com/choupo-admin/choupo/blob/main/LICENSE" target="_blank" rel="noopener">GNU General Public Licence v3 or later</a>.
+  CHOUPO&reg; is a registered trademark of TalentGround Lda. (INPI PT 769805 MNA, classes 9 and 42).
+  This site is operated by TalentGround Lda. Choupo is an educational tool, provided without warranty of any kind (GPL-3.0-or-later, sections 15 and 16): verify any result independently before relying on it for design, safety or commercial decisions.
+  Privacy: a case you open or run is computed in your browser and never leaves your machine. This site sets no cookies and runs no visitor analytics; it is served by GitHub Pages, whose servers log requests as any web host does.
+</div></footer>
+</body>
+</html>

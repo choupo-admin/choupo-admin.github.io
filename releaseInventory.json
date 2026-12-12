@@ -1,0 +1,46 @@
+{
+  "line": "Choupo-dev",
+  "latestRelease": "Choupo-2612",
+  "latestReleasedAt": "2026-12-02",
+  "catalogue": {
+    "components": 656,
+    "aqueousSpecies": 250,
+    "nrtlPairs": 794,
+    "wilsonPairs": 790,
+    "uniquacPairs": 374,
+    "henryPairs": 486,
+    "pitzerPairs": 99,
+    "enrtlPairs": 48,
+    "materials": 4,
+    "membranes": 4,
+    "adsorbents": 3,
+    "utilities": 10
+  },
+  "engine": {
+    "unitOperations": 62,
+    "engines": 5
+  },
+  "tutorials": {
+    "runnableCases": 778,
+    "regressionChecks": 743,
+    "byTier": {
+      "witness": 692,
+      "tutorial": 70,
+      "showcase": 16
+    }
+  },
+  "curationTraces": {
+    "cases": 1033,
+    "regressionChecks": 1028,
+    "byOrigin": {
+      "pairs": 854,
+      "components": 103,
+      "batches": 6,
+      "electrolytes": 67,
+      "mixing": 3
+    }
+  },
+  "totals": {
+    "mixtureParameterRecords": 2591
+  }
+}

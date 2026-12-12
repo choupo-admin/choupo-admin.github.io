@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Choupo is the free and open-source chemical process simulator that shows its work: learn chemical engineering, simulate real processes and understand every calculation, in your browser, with or without AI.">
+<title>CHOUPO – Open Source Chemical Process Simulator</title>
+<link rel="icon" type="image/png" href="logo2-mark.png">
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Choupo">
+<link rel="apple-touch-icon" href="logo2-mark.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Choupo — Open Source Chemical Process Simulator">
+<meta property="og:description" content="Free and open-source chemical process simulator, glass-box: steady, batch, control and properties, with balances, provenance and solver traces in the open.">
+<meta property="og:url" content="https://www.choupo.org/">
+<meta property="og:image" content="https://www.choupo.org/logo2.png">
+  <link rel="canonical" href="https://www.choupo.org/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Choupo","alternateName":"CHOUPO","url":"https://www.choupo.org/","applicationCategory":"ScientificApplication","applicationSubCategory":"Chemical process simulation","operatingSystem":"Web browser, Linux","programmingLanguage":"C++","license":"https://www.gnu.org/licenses/gpl-3.0.html","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"codeRepository":"https://github.com/choupo-admin/choupo","sameAs":["https://github.com/choupo-admin/choupo"],"keywords":"open source chemical process simulator, chemical engineering simulation software, process flowsheet simulator, steady-state and dynamic simulation, thermodynamics, distillation, reactors, membranes, WebAssembly","featureList":["Steady-state flowsheet simulation with recycle convergence","Batch, semi-continuous and process-control simulation","Thermodynamic property models and parameter fitting","Mass, element and energy balances on every run","Equipment sizing and Turton capital costing","Runs in the browser through WebAssembly, no installation"],"author":{"@type":"Person","name":"Vítor Geraldes"},"description":"Free and open-source, glass-box chemical process simulator: steady, batch, dynamic, control and property workflows."}</script>
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/theme.css">
+<script>
+/* C579: the public site has ONE fixed palette (Vitor, 12-01): the ORIGINAL Choupo look; the dark band stays, the lower sections follow the system colour scheme.  Only the simulator app lets the user change colours.
+   No selector, no localStorage.  The pair is stamped here, the ONE place; the browser-chrome colour is its generated --theme-color (site/theme.css). */
+(function () {
+  var d = document.documentElement;
+  d.setAttribute("data-palette", "original-choupo");
+  d.setAttribute("data-mode", "auto");  /* light roles; the dark ones under prefers-color-scheme (generated) */
+  var mt = document.querySelector('meta[name="theme-color"]');
+  if (!mt) { mt = document.createElement("meta"); mt.name = "theme-color"; document.head.appendChild(mt); }
+  var dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  mt.content = getComputedStyle(d).getPropertyValue(dark ? "--theme-color-dark" : "--theme-color").trim();
+})();
+</script>
+
+<style>
+  /*  C579: --ink --paper --night --teal-ink --teal-bright --coral --blue come from theme.css (generated from gui/src/theme/tokens.json).  */
+  /*  THE TYPEFACE IS SHIPPED, NOT ASSUMED (2026-12-01, visual review F2).
+      `Inter` was named and never loaded, so a visitor without it installed
+      saw Segoe UI or San Francisco, and the 800/850/880 weights resolved to
+      their Black cuts.  Inter variable (SIL OFL 1.1, LICENSES/OFL-1.1.txt;
+      from @fontsource-variable/inter 5.3.0), the Latin and Latin Extended
+      subsets with their own unicode ranges, so a page in English loads one
+      48 kB file.  The page uses THREE weights only: 400 text, 600 labels,
+      h3 and links, 750 h1, h2, buttons and stat numbers. */
+  @font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+  @font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  :root {
+    --teal: var(--teal-ink);
+    /*  ONE TOKEN CANNOT SERVE TWO BACKGROUNDS (2026-09-12).  `--teal` was used
+        as a FOREGROUND on the paper/white sections AND as a foreground on the
+        near-black `.dark` ones, and no single value passes both: the old bright teal read
+        3.65:1 on --paper and 3.99:1 on white (below the 4.5:1 body minimum)
+        while any value dark enough to fix that collapses on --night.  So the
+        two roles are now two tokens -- `--teal-ink` for text on a LIGHT
+        surface (7.28:1 on --paper, 7.97:1 on white) and `--teal-bright` for
+        text on a DARK one (8.61:1 on --night) -- and `--teal` keeps only its
+        BACKGROUND and BORDER roles, where its own contrast is not the
+        question.  the teal ink is generated: see theme.css, and releases.html once
+        ships exactly this value as its own `--teal`. */
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+  }
+  a { color: inherit; }
+  img { max-width: 100%; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  .wrap { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+  .eyebrow {
+    margin: 0 0 12px;
+    color: var(--teal-ink);
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  h1, h2, h3, p { letter-spacing: 0; }
+  b, strong { font-weight: 600; }
+  h2 { margin: 0; font-size: 36px; line-height: 1.15; font-weight: 750; }
+  h3 { margin: 0; font-size: 18px; line-height: 1.3; font-weight: 600; }
+  .lede { max-width: 760px; margin: 14px 0 0; color: var(--muted); font-size: 18px; }
+  .section { padding: 84px 0; }
+  .section-head { margin-bottom: 42px; }
+  .dark { color: var(--band-bright); background: var(--night); }
+  .dark .lede { color: var(--band-soft); }
+  /*  The eyebrow's LIGHT-surface colour cannot be read on --night, so the dark
+      sections take the bright teal -- 8.61:1 -- exactly as `.hero .eyebrow`
+      already did.  Without this rule `--teal-ink` would land at 2.30:1 here. */
+  /*  The containers that paint --night are `.dark`, `.hero` (and `.trace` /
+      `.commands` / `footer`, which carry no accent text).  Anything tinted
+      inside them takes the BRIGHT teal; the first version of this rule listed
+      `.dark` alone and the rendered audit immediately found the hero's own
+      release link still at 2.30:1 -- which is why the selector list is checked
+      against the page rather than reasoned about. */
+  .dark .eyebrow, .hero .eyebrow { color: var(--teal-bright); }
+  .dark .text-link, .hero .text-link { color: var(--teal-bright); }
+
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--band-bright);
+    background: rgba(16, 22, 20, 0.96);
+  }
+  .nav-inner {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 750; }
+  .brand img { width: 30px; height: 36px; object-fit: contain; }
+  .brand span { font-size: 18px; }
+  .nav-links { display: flex; align-items: center; gap: 24px; }
+  /*  `:not(.button)` IS THE FIX, not a tidy-up.  `.nav-links a` (0,2,0) beats
+      `.button` (0,1,0), so the primary call to action in the header was
+      painted var(--band-soft) -- the nav LINK grey -- on the bright teal fill instead
+      of the near-black the button declares: 1.30:1, measured in the rendered
+      page, the worst pair on the site.  A grep could not find it; only a
+      cascade could.  The same idiom is already used by the 620px rule below. */
+  .nav-links a:not(.button) { color: var(--band-soft); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .nav-links a:not(.button):hover, .nav-links a:not(.button):focus-visible { color: var(--band-bright); }
+
+  .button {
+    display: inline-flex;
+    /*  A LABEL SPLIT BY AN ELEMENT IS THREE FLEX ITEMS, and flex layout drops
+        the whitespace between them: `Run <span>Choupo-2608</span> - stable`
+        rendered as `RunChoupo-2608- stable` on the live site, while the
+        dev button beside it (one text run, no span) read correctly -- which
+        is why it survived every desktop reading.  The gap IS the space; a
+        single-item label is unaffected by it. */
+    gap: 0.32em;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 11px 18px;
+    color: var(--on-bright);
+    background: var(--teal-bright);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .button:hover, .button:focus-visible { background: var(--bright-hover); }
+  .button.secondary { border-color: rgba(255, 255, 255, 0.42); color: var(--band-bright); background: rgba(16, 22, 20, 0.72); }
+  .button.secondary:hover, .button.secondary:focus-visible { border-color: var(--band-bright); background: var(--night); }
+  .button.light { border-color: var(--line); color: var(--ink); background: var(--white); }
+  .button.light:hover, .button.light:focus-visible { border-color: var(--teal); background: var(--white); }
+  .button.compact { min-height: 38px; padding: 7px 13px; font-size: 14px; }
+
+  .hero {
+    position: relative;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    color: var(--band-bright);
+    background:
+      radial-gradient(900px 480px at 85% 20%, rgba(0, 143, 131, 0.18), transparent 70%),
+      var(--night);
+  }
+  /*  THE HERO IS ON THE PAGE'S GRID (2026-12-01, visual review F1): it was a
+      820 px box centred inside the 1160 px .wrap, so its left edge sat 170 px
+      right of the nav logo and of every section.  The .wrap keeps its full
+      width; the text lines are limited instead, and the doors take the whole
+      row.  Four type levels: eyebrow, h1 with its one sub-line, copy, doors. */
+  .hero-content { position: relative; z-index: 1; padding: 48px 0 44px; }
+  .hero-content > :not(.door-grid) { max-width: 760px; }
+  .hero .eyebrow { color: var(--teal-bright); }
+  .hero h1 { margin: 0; font-size: 64px; line-height: 1.05; font-weight: 750; }
+  .hero h1 .h1-title { display: flex; align-items: center; gap: 0.25em; }
+  .hero h1 .hero-mark { display: block; height: 1em; width: auto; }
+  .hero h1 .h1-sub { display: block; margin-top: 10px; font-size: 28px; line-height: 1.25; font-weight: 600; }
+  .hero .hero-copy { max-width: 640px; margin: 16px 0 0; color: var(--band-ink); font-size: 18px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .hero-meta { margin: 18px 0 0; color: var(--band-dim); font-size: 14px; }
+  /*  THE DOORS (DEV.md 4c C537): Learn, Simulate, Work with AI; Teach since C548.  */
+  .door-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 28px; }
+  .door { display: block; border: 1px solid rgba(255, 255, 255, 0.42); border-radius: 6px; padding: 16px 18px;
+    color: var(--band-bright); background: rgba(16, 22, 20, 0.72); text-decoration: none; }
+  .door:hover, .door:focus-visible { border-color: var(--teal-bright); background: var(--night); }
+  .door strong { display: block; color: var(--teal-bright); font-size: 20px; line-height: 1.2; font-weight: 600; }
+  .door strong::after { content: " \2192"; }
+  .door span { display: block; margin-top: 5px; color: var(--band-soft); font-size: 14px; line-height: 1.4; }
+  .hero-meta strong { color: var(--band-bright); }
+
+  .principle-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 64px; align-items: start; }
+  .principle-copy p { color: var(--muted); font-size: 17px; }
+  .trace {
+    margin: 0;
+    border-left: 4px solid var(--teal);
+    padding: 24px 26px;
+    overflow: auto;
+    color: var(--band-ink);
+    background: var(--night);
+    font: 13px/1.65 "JetBrains Mono", Consolas, monospace;
+  }
+  .trace .dim { color: var(--band-faint); }
+  .trace .hot { color: var(--yellow); }
+  .trace .ok { color: var(--teal-bright); font-weight: 600; }
+
+  .capability-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--band-line); border: 1px solid var(--band-line); }
+  .capability { min-height: 250px; padding: 30px; background: var(--night-soft); }
+  .capability .number { display: inline-block; margin-bottom: 42px; color: var(--yellow); font-weight: 750; }
+  .capability:nth-child(2) .number { color: var(--coral-bright); }
+  .capability:nth-child(3) .number { color: var(--teal-bright); }
+  .capability:nth-child(4) .number { color: var(--blue-bright); }
+  .capability p { margin: 10px 0 0; color: var(--band-soft); }
+  .capability ul { margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; list-style: none; }
+  .capability li { border: 1px solid var(--band-line); border-radius: 4px; padding: 5px 8px; color: var(--band-ink); font-size: 12px; }
+
+  .workflow-list { border-top: 1px solid var(--line); }
+  .workflow {
+    display: grid;
+    grid-template-columns: 130px 1fr 1.2fr;
+    gap: 30px;
+    align-items: start;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .workflow .type { color: var(--teal-ink); font-size: 13px; font-weight: 750; text-transform: uppercase; }
+  .workflow p { margin: 0; color: var(--muted); }
+  .teach-body p + p { margin-top: 8px; }
+  .teach-body b { color: var(--ink); }
+
+  .evidence-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 54px; align-items: start; }
+  .scoreboard { display: grid; grid-template-columns: repeat(2, 1fr); border: 1px solid var(--band-line); }
+  .score { min-height: 150px; padding: 24px; border-right: 1px solid var(--band-line); border-bottom: 1px solid var(--band-line); }
+  .score:nth-child(2n) { border-right: 0; }
+  .score:nth-last-child(-n+2) { border-bottom: 0; }
+  .score strong { display: block; color: var(--teal-bright); font-size: 30px; font-weight: 750; }
+  .score span { display: block; margin-top: 8px; color: var(--band-soft); }
+  .evidence-copy p { color: var(--band-soft); }
+  .evidence-copy .caution { border-left: 3px solid var(--yellow); padding-left: 16px; color: var(--band-yellow); }
+
+  .install-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 54px; align-items: start; }
+  .install-grid p { color: var(--muted); }
+  .commands { margin: 0; border: 1px solid var(--line); padding: 24px; overflow: auto; color: var(--band-ink); background: var(--night); font: 13px/1.8 "JetBrains Mono", Consolas, monospace; }
+  .commands .comment { color: var(--band-faint); }
+
+  .prompt-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 22px; }
+  .prompt-card { border: 1px solid var(--line); padding: 18px 20px; background: var(--white); }
+  .prompt-card h3 { margin: 0 0 10px; font-size: 18px; }
+  .prompt-text { margin: 0 0 12px; padding: 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--band-ink); background: var(--night); font: 13px/1.6 "JetBrains Mono", Consolas, monospace; }
+  .prompt-note { margin: 10px 0 0; color: var(--muted); font-size: 14px; max-width: 900px; }
+
+  .resource-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .resource { border-top: 4px solid var(--teal); padding: 22px 0 0; }
+  .resource:nth-child(2) { border-color: var(--yellow); }
+  .resource:nth-child(3) { border-color: var(--coral); }
+  .resource p { min-height: 66px; color: var(--muted); }
+  .text-link { color: var(--teal-ink); font-weight: 600; }
+
+  .citation { display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center; border: 1px solid var(--line); border-left: 5px solid var(--teal); padding: 26px; background: var(--white); }
+  .citation p { margin: 0; color: var(--muted); }
+  .citation code { color: var(--ink); font: 14px/1.55 "JetBrains Mono", Consolas, monospace; }
+  .citation-links { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; }
+
+  .about { display: grid; grid-template-columns: 0.7fr 1.3fr; gap: 54px; align-items: start; }
+  .about p { margin-top: 0; color: var(--muted); }
+  .about-logo { display: block; width: min(240px, 70%); height: auto; margin-top: 28px;
+    border: 1px solid var(--line); border-radius: 10px; }
+  .policy { border-left: 4px solid var(--coral); padding-left: 20px; }
+
+  /* "What is included" inventory grid */
+  .included-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .included { padding: 22px 20px; background: var(--white); }
+  .included strong { display: block; color: var(--ink); font-size: 30px; line-height: 1.05; font-weight: 750; }
+  .included span { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; }
+  .included a { color: inherit; text-decoration: none; display: block; }
+  .included-note { margin: 22px 0 0; color: var(--muted); font-size: 14px; }
+
+  /* EduTools — the classical-method constructions, rendered from
+     /methodTools.json (generated from the app's own registry). */
+  .edutool-grid { background: var(--line); border: 1px solid var(--line); }
+  .edutool-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--line); }
+  .edutool-box + .edutool-box { margin-top: 1px; }
+  .edutool-shelf { display: block; cursor: pointer; margin: 0; padding: 12px 20px 10px;
+    background: var(--white); font-size: 13px; font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase; color: var(--teal-ink); }
+  .edutool-shelf:hover, .edutool-shelf:focus-visible { background: var(--tint); }
+  .edutool-n { margin-left: 8px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+  .edutool-filter { margin: 0 0 14px; }
+  .edutool-filter input { width: 100%; max-width: 440px; box-sizing: border-box;
+    padding: 10px 14px; font: inherit; font-size: 15px; color: var(--ink);
+    background: var(--white); border: 1px solid var(--line); border-radius: 6px; }
+  .edutool-filter input:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+  .edutool-filter-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+  .edutool[hidden], .edutool-box[hidden], .edutool-filter[hidden] { display: none; }
+  .edutool { display: block; padding: 22px 20px; background: var(--white); text-decoration: none; }
+  .edutool:hover, .edutool:focus-visible { background: var(--tint); }
+  .edutool h3 { margin: 0 0 8px; font-size: 17px; }
+  .edutool p { margin: 0; color: var(--muted); font-size: 14px; }
+  .edutool p.edutool-blurb { color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .edutool p.edutool-teaches { margin-top: 8px; color: var(--muted); opacity: .8; font-size: 12px; line-height: 1.45; }
+  .edutool-go { display: inline-block; margin-top: 14px; color: var(--teal-ink); font-size: 13px; font-weight: 600; }
+  .edutool-origin { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+  .edutool-origin b { color: var(--ink); font-weight: 600; }
+  .edutool-legend { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+  .edutool-note { margin: 22px 0 0; color: var(--muted); font-size: 14px; }
+  .edutool-msg { margin: 0; padding: 30px 20px; color: var(--muted); background: var(--white); }
+
+  /* "Run Choupo": the browser first, each operating system folded */
+  .run-grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 44px; align-items: start; }
+  .run-grid h3 { margin: 0 0 8px; }
+  .run-grid p { margin: 0 0 12px; color: var(--muted); }
+  .run-note { border-left: 3px solid var(--yellow); padding: 4px 0 4px 14px; color: var(--warn); font-size: 14px; }
+
+  footer { padding: 38px 0; color: var(--band-dim); background: var(--deep); font-size: 13px; }
+  .footer-grid { display: flex; justify-content: space-between; gap: 24px; }
+  footer a { color: var(--band-ink); }
+
+  @media (max-width: 900px) {
+    .nav-links a:not(.button) { display: none; }
+    .hero-content { padding-top: 40px; }
+    .hero h1 { font-size: 56px; }
+    .principle-grid, .evidence-grid, .install-grid, .about, .run-grid { grid-template-columns: 1fr; gap: 34px; }
+    .included-grid { grid-template-columns: repeat(2, 1fr); }
+    .edutool-cards { grid-template-columns: repeat(2, 1fr); }
+    .workflow { grid-template-columns: 100px 1fr; }
+    .workflow p, .teach-body { grid-column: 2; }
+    .resource-grid { grid-template-columns: 1fr; }
+    .resource p { min-height: 0; }
+  }
+
+  @media (max-width: 620px) {
+    .wrap { width: min(1160px, calc(100% - 32px)); }
+    .section { padding: 62px 0; }
+    h2 { font-size: 30px; }
+    .lede { font-size: 16px; }
+    .nav-inner { min-height: 58px; }
+    .nav .button { min-height: 36px; padding: 7px 11px; font-size: 13px; }
+    .hero { min-height: 0; display: block; }
+    .hero-content { padding: 36px 0 40px; }
+    .hero h1 { font-size: 48px; }
+    .hero h1 .h1-sub { font-size: 24px; }
+    .hero-copy { font-size: 17px; }
+    .door-grid { grid-template-columns: 1fr; }
+    .included-grid { grid-template-columns: 1fr 1fr; }
+    .capability-grid { grid-template-columns: 1fr; }
+    .edutool-cards { grid-template-columns: 1fr; }
+    .capability { min-height: 0; }
+    .capability .number { margin-bottom: 24px; }
+    .workflow { grid-template-columns: 1fr; gap: 8px; }
+    .workflow p, .teach-body { grid-column: 1; }
+    .scoreboard { grid-template-columns: 1fr; }
+    .score, .score:nth-child(2n) { border-right: 0; border-bottom: 1px solid var(--band-line); }
+    .score:last-child { border-bottom: 0; }
+    .citation { grid-template-columns: 1fr; }
+    .citation .button { width: 100%; }
+    .footer-grid { display: grid; }
+  }
+  /*  C537: the merged glass-box and verification section sits on --night.  */
+  .dark .principle-copy p { color: var(--band-soft); }
+  .dark .trace { background: var(--night-soft); }
+  .sub-head { margin: 64px 0 28px; font-size: 26px; line-height: 1.2; }
+  .included span span, .included span a { display: inline; margin: 0; }
+  .plant-copy { max-width: 900px; margin: 26px 0 0; color: var(--muted); font-size: 17px; }
+  .plant-copy strong { color: var(--ink); }
+  .plant-copy.caution { border-left: 3px solid var(--yellow); padding-left: 16px; }
+  .plant-actions { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: 24px; }
+  .learn-head { margin: 34px 0 14px; font-size: 20px; }
+  .prompt-details { margin: 14px 0 0; }
+  .prompt-details summary { cursor: pointer; color: var(--teal-ink); font-size: 14px; font-weight: 600; }
+  .prompt-details .prompt-text { margin-top: 12px; }
+  .run-details { border-top: 1px solid var(--line); }
+  .run-details:last-of-type { border-bottom: 1px solid var(--line); }
+  .run-details > summary { cursor: pointer; padding: 16px 0; font-size: 17px; font-weight: 600; }
+  .run-details > summary:hover, .run-details > summary:focus-visible { color: var(--teal-ink); }
+  .run-details[open] { padding-bottom: 28px; }
+  .run-more { margin: 44px 0 10px; color: var(--muted); font-size: 15px; }
+  .release-line { margin: 30px 0 0; color: var(--muted); font-size: 15px; }
+  .cite-head { margin: 54px 0 20px; font-size: 22px; }
+  /*  C548: the three verdicts of the plant's run and the outside references.  */
+  .verdicts { list-style: none; margin: 26px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .verdicts li { display: grid; grid-template-columns: 240px 1fr; gap: 6px 24px; padding: 13px 0;
+    border-bottom: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+  .verdicts b { color: var(--ink); }
+  .verdicts .v-yes { color: var(--teal-ink); }
+  .verdicts .v-open { color: var(--warn); }
+  .included-grid.three { grid-template-columns: repeat(3, 1fr); }
+  .included-grid.two { grid-template-columns: repeat(2, 1fr); }
+  .included-grid.one { grid-template-columns: 1fr; }
+  .included-grid.shot { grid-template-columns: minmax(260px, 1fr) 2.6fr; }
+  .run-shot { margin: 0; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .run-shot img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
+  .run-shot figcaption { font-size: 13px; color: var(--muted); }
+  @media (max-width: 900px) { .included-grid.shot { grid-template-columns: 1fr; } }
+  .included.ref.first strong { white-space: nowrap; }
+  .included strong span { display: inline; margin: 0; color: inherit; font-size: inherit; }
+  .included.ref.first strong { font-size: 34px; }
+  .included.ref strong { font-size: 26px; }
+  .included.ref em { display: block; margin-bottom: 8px; color: var(--teal-ink); font-size: 12px; font-style: normal;
+    font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .included.ref a.text-link { display: inline-block; margin-top: 10px; font-size: 13px; }
+  @media (max-width: 900px) { .included-grid.three, .included-grid.two { grid-template-columns: 1fr; } }
+  @media (max-width: 620px) { .verdicts li { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Primary navigation">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top"><img src="logo2-mark.png" alt=""><span>CHOUPO</span></a>
+    <div class="nav-links">
+      <a href="#learn">Learn</a>
+      <a href="#simulate">Simulate</a>
+      <a href="#assistant">Work with AI</a>
+      <a href="#glass-box">Glass box</a>
+      <a href="#validation">Validation</a>
+      <a href="#catalogue">Data</a>
+      <a href="#resources">Docs</a>
+      <a class="button compact" href="/app/" target="choupo-app" rel="noopener">Open the app</a>
+    </div>
+  </div>
+</nav>
+
+<!--  THE HERO (DEV.md 4c C537): the slogan, one sentence, three doors to what
+     already exists (Learn, Simulate, Work with AI; Teach is one line under
+     them), and ONE line of counts.  Every number is COUNTED when the
+     site is built (bin/buildSite: generated/releaseInventory.json and
+     generated/methodTools.json) on the development line this page opens;
+     nothing here is typed, and a build that cannot count removes the line
+     rather than publish a placeholder.  -->
+<header class="hero" id="top">
+  <div class="wrap hero-content">
+    <p class="eyebrow">Free. Runs in your browser. No installation, no account.</p>
+    <h1><span class="h1-title"><img class="hero-mark" src="logo2-mark.png" alt="" width="557" height="628">CHOUPO</span> <span class="h1-sub">The process simulator that shows its work.</span></h1>
+    <p class="hero-copy">An open-source chemical process simulator for learning, teaching and research. Every equation, iteration and K-value is on screen, and every run reports whether its mass and energy balances closed.</p>
+    <div class="hero-actions"><a class="button" href="/app/" target="choupo-app" rel="noopener">Open the app</a></div>
+    <div class="door-grid">
+      <a class="door" href="#learn"><strong>Learn</strong><span>Explore a method on a worked example, at your own pace. No case to open first.</span></a>
+      <a class="door" href="/app/?case=steady/flash/adiabaticFlash01_benzene_toluene" target="choupo-app" rel="noopener"><strong>Your first flash</strong><span>A flash drum, one click to run: the first lesson, with every number on screen.</span></a>
+      <a class="door" href="/app/?case=steady/distillation/column14_klemola_c4_splitter" target="choupo-app" rel="noopener"><strong>Simulate</strong><span>The validation demonstration: a measured industrial column, run in your browser.</span></a>
+      <a class="door" href="#assistant"><strong>Work with AI</strong><span>Your own assistant prepares the case; Choupo computes it and shows every number.</span></a>
+    </div>
+    <!--GEN:BEGIN--><p class="hero-meta" id="heroCounts"><strong data-size="eduTools">126</strong> interactive lessons (EduTools) · <strong data-size="runnableCases">778</strong> runnable cases · <strong data-size="unitOperations">62</strong> unit operations</p><!--GEN:END-->
+  </div>
+</header>
+
+<main>
+  <!--  A COMPLETE PLANT, EARLY (DEV.md 4c C537).  Every figure in this section
+       is read at build time by bin/buildSite from the case's own files:
+       tutorials/plant/acetonePlant/expected (the golden the suite holds the
+       run to) for Choupo's numbers and the table in the case's README.md for
+       the published ones.  Nothing is typed; a build that cannot read them
+       removes the figures.
+       THE THREE VERDICTS (C548) are kept apart on purpose: converged, material
+       and elements, energy.  The energy figures are the same build-time hooks.
+       The two closure figures (100.000 % and 0.0000 %) are NOT rows of the
+       golden: they are the run's own [report] lines ("global closure
+       100.000 %", "worst element closure off by 0.0000 %"), read from a run
+       of this case on 2026-11-29, and a run whose mass or element balance
+       leaves 0.1 % does not converge at all (exit 1), so the suite fails
+       before these two could be wrong by a visible digit.
+       THE MEASURED COLUMN (C567): each number of its card is a row of
+       column14_klemola_c4_splitter's `expected` file (two `anchor` rows at
+       1e-2), written by bin/curate/site_numbers.py.  -->
+  <section class="section" id="plant" style="background:var(--white)">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Start here: a measured column, then one complete plant</p>
+        <h2>A measured column first. Then a whole plant: converged, mass closed, energy gap reported.</h2>
+      </div>
+      <div class="first-case">
+        <p class="eyebrow">First, a measured plant</p>
+        <div class="included-grid shot"><div class="included ref first"><em>A measured industrial column</em><strong>within <span data-ref="kleTol">1</span> %</strong><span>Both key product purities of a C4 splitter, isobutane overhead and n-butane bottoms, against the plant data of Klemola and Ilme, Ind. Eng. Chem. Res. 35 (1996) 4579, Table 2. In mole fraction the model sits <span data-ref="kleIso">+0.56 %</span> (isobutane) and <span data-ref="kleN">+0.28 %</span> (n-butane) from the measured values. The two minor keys miss (mole fraction), n-butane overhead <span data-ref="kleMinD">94 % low</span> and isobutane in the bottoms <span data-ref="kleMinB">38 % high</span>, and the case says so.</span><a class="text-link" href="/app/?case=steady/distillation/column14_klemola_c4_splitter" target="choupo-app" rel="noopener">Open the case</a></div><figure class="included run-shot"><a href="/app/?case=steady/distillation/column14_klemola_c4_splitter" target="choupo-app" rel="noopener"><img src="column14-run.png" alt="The Klemola-Ilme C4 splitter after a run in the Choupo app: converged, mass 100 %, energy residual 0 kW, condenser and reboiler duties with their utility costs" loading="lazy"></a><figcaption>The same column, run in the app: converged, mass closed, energy residual 0 kW, both duties priced.</figcaption></figure></div>
+      </div>
+      <h3 class="sub-head" id="glassbox">Then a whole plant, with its disagreement named unit by unit.</h3>
+      <p class="plant-copy">Acetone from 2-propanol: the base case of Turton's textbook in the flowsheet W. L. Luyben published in Ind. Eng. Chem. Res. 50 (2011) 1206. A reactor, a chilled separator, an absorber, a vent and two distillation columns around one recycle, solved together in your browser.</p>
+      <!--PLANT:BEGIN-->
+      <div class="included-grid">
+        <div class="included"><strong data-plant="acetoneRate">27.41</strong><span>kmol/h of acetone product. The paper reports <span data-plant="acetoneRatePaper">32.25</span>.</span></div>
+        <div class="included"><strong data-plant="recycleX">0.504</strong><span>mole fraction of isopropanol in the recycle. The paper reports <span data-plant="recycleXPaper">0.650</span>.</span></div>
+        <div class="included"><strong data-plant="reactorInlet">57.84</strong><span>kmol/h into the reactor. The paper reports <span data-plant="reactorInletPaper">57.83</span>.</span></div>
+        <div class="included"><strong data-plant="energyResidual">11.2</strong><span>kW left open in the plant's energy balance, <span data-plant="energyResidualPct">0.23</span> % of the energy it exchanges, traced to one unit.</span></div>
+      </div>
+      <ul class="verdicts" aria-label="The run's three verdicts, kept apart">
+        <li><b>Converged: <span class="v-yes">yes</span></b><span>The recycle, the absorber and both columns converge and the run exits 0.</span></li>
+        <li><b>Material and elements: <span class="v-yes">closed</span></b><span>Global mass closure 100.000 %; the worst element balance is off by 0.0000 %.</span></li>
+        <li><b>Energy: <span class="v-open">not closed</span></b><span><span data-plant="energyResidual">11.2</span> kW remain open, <span data-plant="energyResidualPct">0.23</span> % of the energy the plant exchanges. No declared model step accounts for it: the run prints it, traces it to the absorber's simplified energy model, and the regression suite pins its size.</span></li>
+      </ul>
+      <p class="plant-copy"><strong>This plant does not reproduce the published stream table, and that is the deliverable.</strong> It makes <span data-plant="acetoneShare">85</span> % of the paper's acetone, at <span data-plant="acetonePurity">0.9725</span> mole fraction, and the difference has an address. The case declares a group-contribution activity model; it predicts an acetone and water azeotrope that the paper's fitted model does not have, which caps the first column, and it misplaces the isopropanol and water azeotrope, which caps the recycle. Both ceilings were measured on single units before the plant was assembled, and nothing was tuned to close the gap. A plant whose disagreement you can name unit by unit is worth more than one that agrees for reasons nobody checked.</p>
+      <!--PLANT:END-->
+      <div class="plant-actions">
+        <a class="button" href="/app/?case=plant/acetonePlant" target="choupo-app" rel="noopener">Open the acetone plant in Choupo</a>
+        <a class="text-link" href="https://github.com/choupo-admin/choupo/blob/main/tutorials/plant/acetonePlant/README.md" target="_blank" rel="noopener">Read the case's own account of every difference</a>
+      </div>
+      <p class="included-note">These are two of the cases held to something outside Choupo. <a class="text-link" href="#validation">What is checked, and against what</a>.</p>
+    </div>
+  </section>
+
+  <!--  LEARN (DEV.md 4c C537).  The families and the tools shown here are
+       NEVER written in this file: bin/buildSite writes them between the two
+       markers from generated/methodTools.json (derived from the app's own
+       registry, gui/src/ui/methods/registry.ts); which six standalone
+       tools are featured is site/featuredTools.txt.  The FULL catalogue is
+       its own page, /edutools/, built from the same artefact.
+       check_method_tools.py fails the suite if a tool is hand-written here.  -->
+  <section class="section" id="learn">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">EduTools</p>
+        <h2>Learn chemical engineering at your own pace, by exploring how it works.</h2>
+        <p class="lede">None of them needs a case open first. Most run Choupo's engine on their own worked example in your browser and set the method beside the engine's answer; others work a closed form on the page, quote a cited source or a recorded run, or start from assumptions you set. Every result says where its number comes from, so you can check it by hand, change one input and see what moves, without a course or a lecturer beside you.</p>
+      </div>
+<!--LEARN:BEGIN-->
+<h3 class="learn-head">Follow one operation from its first principle to its diagnosis</h3><div class="edutool-grid"><div class="edutool-cards"><a class="edutool" href="/app/?workspace=methods&amp;family=drying" target="_blank" rel="noopener"><h3>Drying</h3><p class="edutool-blurb">The water a wet solid gives up and the heat that takes; the two choices that fix a dryer, how the heat reaches the solid and where the vapour goes; then, for drying into a gas, the chart of the humid gas, the moisture a solid holds in equilibrium with it, the drying curve of a batch, the selection of a dryer, and the diagnosis of one that underperforms.</p><p class="edutool-teaches">Balances &rarr; Gas-side chart &rarr; Equilibrium &rarr; Curve &rarr; Selection &rarr; Diagnosis</p><span class="edutool-go">Open the family &rarr;</span></a><a class="edutool" href="/app/?workspace=methods&amp;family=reactors" target="_blank" rel="noopener"><h3>Reactors</h3><p class="edutool-blurb">The mole balance of a species on a reacting volume and the energy balance beside it; the batch reactor, the stirred tank and the plug-flow tube; then the rate constant, the sizing of a reactor, the reactor models by the data available, the equilibrium limit, the feed ratio of a recycle loop, the thermal stability of a stirred tank, the catalyst pellet and the fluidised bed.</p><p class="edutool-teaches">Balances &rarr; Rate constants &rarr; Sizing &rarr; Models &rarr; Equilibrium limit &rarr; Feed ratio &rarr; Stability &rarr; Pellet &rarr; Fluidised bed</p><span class="edutool-go">Open the family &rarr;</span></a><a class="edutool" href="/app/?workspace=methods&amp;family=adsorption" target="_blank" rel="noopener"><h3>Adsorption</h3><p class="edutool-blurb">Adsorption equilibrium, batch contact in a stirred tank, the fixed bed and its breakthrough curve, scale-up by the length of unused bed, elution chromatography and the selection of an adsorbent.</p><p class="edutool-teaches">Isotherm &rarr; Batch &rarr; Bed &rarr; Scale-up &rarr; Chromatography &rarr; Selection</p><span class="edutool-go">Open the family &rarr;</span></a><a class="edutool" href="/app/?workspace=methods&amp;family=distillation" target="_blank" rel="noopener"><h3>Distillation</h3><p class="edutool-blurb">Eight chapters in a handbook&#x27;s order: one equilibrium stage, the binary column by McCabe-Thiele and by Ponchon-Savarit, the shortcut, the design of a column, the feed stage, the stage models, and networks of columns.</p><p class="edutool-teaches">Flash &rarr; McCabe-Thiele &rarr; Ponchon-Savarit &rarr; Shortcut &rarr; Design &rarr; Feed &rarr; Models &rarr; Network</p><span class="edutool-go">Open the family &rarr;</span></a><a class="edutool" href="/app/?workspace=methods&amp;family=thermodynamics" target="_blank" rel="noopener"><h3>Thermodynamics</h3><p class="edutool-blurb">A system and its boundary, the balances of mass, energy and entropy that hold for every system, and the variables that fix a state; then temperature, the variable that fixes the direction of heat, and entropy, its datum and its value for a gas.</p><p class="edutool-teaches">Balances &rarr; Temperature &rarr; Entropy &rarr; Experiments</p><span class="edutool-go">Open the family &rarr;</span></a><a class="edutool" href="/app/?workspace=methods&amp;family=mixtures" target="_blank" rel="noopener"><h3>Mixtures</h3><p class="edutool-blurb">Five chapters in a handbook&#x27;s order: liquid-mixture models by the information each requires, the local-composition equations, UNIFAC, the regression of a pair on measured data, and the validity of a fitted model.</p><p class="edutool-teaches">Models &rarr; Local composition &rarr; UNIFAC &rarr; Regression &rarr; Validity</p><span class="edutool-go">Open the family &rarr;</span></a><a class="edutool" href="/app/?workspace=methods&amp;family=phase-equilibrium" target="_blank" rel="noopener"><h3>Phase equilibrium</h3><p class="edutool-blurb">Two chapters: the roots of a cubic equation of state for one pure fluid, and the stability of a liquid mixture by the tangent plane.</p><p class="edutool-teaches">Cubic roots &rarr; Stability</p><span class="edutool-go">Open the family &rarr;</span></a><a class="edutool" href="/app/?workspace=methods&amp;family=heat" target="_blank" rel="noopener"><h3>Heat</h3><p class="edutool-blurb">Heat transfer between two streams through a wall, the rating of a heat exchanger, the cooling tower, the exergy of heat and of streams, the utilities that supply heat and cold, and the pinch that targets the utilities of a network.</p><p class="edutool-teaches">Two streams &rarr; Rating &rarr; Tower &rarr; Exergy &rarr; Utilities &rarr; Pinch</p><span class="edutool-go">Open the family &rarr;</span></a><a class="edutool" href="/app/?workspace=methods&amp;family=pressure-and-flow" target="_blank" rel="noopener"><h3>Pressure and flow</h3><p class="edutool-blurb">The mechanical-energy balance of a fluid between two points of a line and its friction loss; then the pump in its system, compressible flow in a gas line, the nozzle and the steam ejector, the control valve in its line, the letdown of a large pressure, the compression of a gas and the selection of a compressor.</p><p class="edutool-teaches">Line &rarr; Pump &rarr; Gas line &rarr; Nozzle and ejector &rarr; Valve &rarr; Letdown &rarr; Compression &rarr; Selection</p><span class="edutool-go">Open the family &rarr;</span></a><a class="edutool" href="/app/?workspace=methods&amp;family=absorption-extraction" target="_blank" rel="noopener"><h3>Absorption and extraction</h3><p class="edutool-blurb">Stagewise absorption and stripping, the height of a packed column, mass-transfer coefficients, and liquid-liquid extraction on the triangular diagram.</p><p class="edutool-teaches">Stages &rarr; Height &rarr; Coefficients &rarr; Extraction</p><span class="edutool-go">Open the family &rarr;</span></a></div></div><h3 class="learn-head">Or start from a question</h3><div class="edutool-grid"><div class="edutool-cards"><a class="edutool" href="/app/?workspace=methods&amp;tool=claus-gibbs" target="_blank" rel="noopener"><h3>Gibbs equilibrium: the Claus thermal stage</h3><p class="edutool-blurb">Gibbs minimisation of a Claus furnace and boiler, run live.</p><p class="edutool-teaches">Reaction engineering</p><span class="edutool-go">Open in Choupo &rarr;</span></a><a class="edutool" href="/app/?workspace=methods&amp;tool=property-trust" target="_blank" rel="noopener"><h3>Consistency of property data</h3><p class="edutool-blurb">Consistency tests of property records and measured equilibrium data.</p><p class="edutool-teaches">Property data &amp; parameters</p><span class="edutool-go">Open in Choupo &rarr;</span></a><a class="edutool" href="/app/?workspace=methods&amp;tool=control-valve" target="_blank" rel="noopener"><h3>Control valves: installed characteristic and gain</h3><p class="edutool-blurb">Flow coefficient, authority, installed characteristic, gain and choking of a valve.</p><p class="edutool-teaches">Hydraulics &amp; control</p><span class="edutool-go">Open in Choupo &rarr;</span></a><a class="edutool" href="/app/?workspace=methods&amp;tool=run-log" target="_blank" rel="noopener"><h3>The run log</h3><p class="edutool-blurb">Header, unit traces, verdicts and exit codes of an engine run.</p><p class="edutool-teaches">How Choupo works</p><span class="edutool-go">Open in Choupo &rarr;</span></a><a class="edutool" href="/app/?workspace=methods&amp;tool=what-is-entropy" target="_blank" rel="noopener"><h3>Entropy</h3><p class="edutool-blurb">Entropy balance, third-law datum, the ledger of a gas, generation.</p><p class="edutool-teaches">Thermodynamics</p><span class="edutool-go">Open in Choupo &rarr;</span></a><a class="edutool" href="/app/?workspace=methods&amp;tool=pinch-composite" target="_blank" rel="noopener"><h3>Pinch analysis</h3><p class="edutool-blurb">Composite curves, the problem table and the minimum hot and cold utility.</p><p class="edutool-teaches">Heat transfer &amp; energy</p><span class="edutool-go">Open in Choupo &rarr;</span></a></div></div>
+<!--LEARN:END-->
+      <p class="edutool-note"><a class="text-link" href="/edutools/">Browse all <!--GEN:BEGIN--><span data-size="eduTools">126</span> <!--GEN:END-->EduTools, by discipline</a></p>
+    </div>
+  </section>
+
+  <!--  TEACH WITH CHOUPO (C548).  For a lecturer with five minutes: one card
+       per course, each ONE EduTool and one activity of 15 to 30 minutes.  The
+       tool is NOT named in this file: each card carries a TEACH marker, the
+       tool behind it is site/teachTools.txt, and bin/buildSite writes the
+       link with the registry's own label (check_method_tools holds the
+       markers and the picks to the same set).  The prose of each card was
+       read on 2026-11-29 against the tool's own lesson, tests or witness:
+       thermodynamics   gui/src/ui/methods/fourWaysMixtureLesson.ts (5.35 K,
+                        0.0706 K, 0.3895 K, the 12 measured points)
+       separations      gui/src/ui/methods/mccabeLesson.ts steps 4-5 and
+                        gui/tests/mccabeThiele.test.ts (stages grow without
+                        bound toward R_min; the staircase halts at y = x)
+       transport        tutorials/props/reactor/thiele01_sphere_first_order/
+                        expected (phi, eta, c_centre and its closed form)
+       reactors         tutorials/steady/reactors/cstr08_furusawa_bistable/
+                        expected (steadyStates 3, T 336.55 K, feed 284.3 K) and
+                        the knobs of gui/src/ui/methods/VanHeerdenTool.tsx
+       design           gui/src/ui/methods/plantCostLesson.ts steps 2-4 (Lang's
+                        factors, three fixed capitals, three working capitals)
+       A tool that changes its example changes its card here.  -->
+  <section class="section" id="teach" style="background:var(--white)">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">For lecturers</p>
+        <h2>Teach with Choupo: an activity for tomorrow's class.</h2>
+        <p class="lede">One activity per course, 15 to 30 minutes each. Students open a link in a browser: nothing to install, no account, no case to prepare. Each card says what they do and what they should find, so you can check the room in one question.</p>
+      </div>
+      <div class="workflow-list">
+        <article class="workflow"><span class="type">Thermo&shy;dynamics</span><h3>Which activity model do you trust on ethanol/water?</h3><div class="teach-body"><p><b>Students do (20 min):</b> predict which model fits best, then read the table the engine computes in their browser: four activity models graded against 12 measured T-x-y points at 1 atm. They explain each score by what the model knew about the pair.</p><p><b>They should see:</b> the ideal solution misses the bubble curve by <span data-ref="teachIdeal">5.50</span> K on average and has no azeotrope; an NRTL pair fitted at 1 atm misses by <span data-ref="teachNrtl">0.0706</span> K; the same equation fitted on vacuum data misses by <span data-ref="teachNrtlVac">0.3895</span> K.</p><p><a class="text-link" href="/app/?workspace=methods&amp;tool=four-ways-mixture" target="_blank" rel="noopener">Open the EduTool: Mixture models by the information they require (NRTL · UNIFAC · COSMO-SAC · PC-SAFT)</a></p></div></article>
+        <article class="workflow"><span class="type">Separations</span><h3>How many stages does a reflux ratio buy?</h3><div class="teach-body"><p><b>Students do (25 min):</b> on the engine's benzene/toluene curve, set the two product purities and the feed condition, then lower the reflux ratio step by step and count the stages. Then they switch the pair to ethanol/water.</p><p><b>They should see:</b> the staircase lengthen without limit as the reflux approaches its minimum, the fewest stages at total reflux, and on ethanol/water a staircase that stops where the curve crosses the diagonal: the azeotrope.</p><p><a class="text-link" href="/app/?workspace=methods&amp;tool=mccabe" target="_blank" rel="noopener">Open the EduTool: Distillation (McCabe-Thiele)</a></p></div></article>
+        <article class="workflow"><span class="type">Transport phenomena</span><h3>How much of a catalyst pellet is working?</h3><div class="teach-body"><p><b>Students do (20 min):</b> diffusion with a first-order reaction in a sphere. They raise the rate constant, watch the concentration profile, and compare the sphere with the slab and the cylinder.</p><p><b>They should see:</b> at the starting values a Thiele modulus of <span data-ref="teachPhi">1.016</span>, a centre concentration <span data-ref="teachCentre">0.290</span> of the surface's and an effectiveness factor of <span data-ref="teachEta">0.666</span>, with the numerical profile on the closed form to six figures; at a high rate constant, a thin reacting shell around a dead core.</p><p><a class="text-link" href="/app/?workspace=methods&amp;tool=thiele" target="_blank" rel="noopener">Open the EduTool: Catalyst pellet (Thiele modulus)</a></p></div></article>
+        <article class="workflow"><span class="type">Reactors</span><h3>One reactor, one feed, three steady states</h3><div class="teach-body"><p><b>Students do (25 min):</b> on the heat-generated and heat-removed curves of an adiabatic stirred tank, they move the solver's starting temperature and see which crossing it reports, then raise the feed temperature or the volume until two crossings merge.</p><p><b>They should see:</b> three crossings for a feed at <span data-ref="teachTfeed">284.3</span> K, the engine reporting the one nearest its starting guess (<span data-ref="teachTout">336.6</span> K from 340 K), and ignition when the cold pair disappears.</p><p><a class="text-link" href="/app/?workspace=methods&amp;tool=vanheerden" target="_blank" rel="noopener">Open the EduTool: Multiple steady states of an adiabatic CSTR (Van Heerden)</a></p></div></article>
+        <article class="workflow"><span class="type">Process design and economics</span><h3>What does the plant cost to build, and why do the methods disagree?</h3><div class="teach-body"><p><b>Students do (30 min):</b> from one equipment list they estimate the fixed capital three ways: Lang's multiplier (<span data-ref="langSolids">3.10</span>, <span data-ref="langMixed">3.63</span> or <span data-ref="langFluids">4.74</span> by kind of process), a factored estimate with fractions they declare, and item-by-item bare-module costs. Then the working capital by three methods.</p><p><b>They should see:</b> three different fixed capitals for the same list, with their spread printed, and the reason for each difference in what each method adds.</p><p><a class="text-link" href="/app/?workspace=methods&amp;tool=plant-cost" target="_blank" rel="noopener">Open the EduTool: Capital cost of a plant</a></p></div></article>
+      </div>
+      <p class="edutool-note">Looking for another topic? <a class="text-link" href="/edutools/">Browse every EduTool by discipline</a>.</p>
+    </div>
+  </section>
+
+  <!--  SIMULATE (C537): what the engine does and the cases that show it,
+       one entry in two bands.  The old anchors #capabilities and #workflows
+       stay on the two blocks.  -->
+  <section class="section dark" id="simulate">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Simulate</p>
+        <h2>One simulator, four kinds of engineering work.</h2>
+        <p class="lede">These are implemented workflows with runnable cases, not a roadmap. Every case is a folder of plain-text dictionaries that runs in your browser.</p>
+      </div>
+      <div class="capability-grid" id="capabilities">
+        <article class="capability">
+          <span class="number">01 · Process flowsheets</span>
+          <h3>Steady simulation and process design</h3>
+          <p>Recycle networks, balances, design specifications and non-ideal separations, from first flash to multi-unit plants.</p>
+          <ul><li>Flash and phase change</li><li>MESH distillation</li><li>CSTR, PFR and Gibbs</li><li>Heat exchange</li><li>Rotating equipment</li><li>Utilities and costing</li></ul>
+        </article>
+        <article class="capability">
+          <span class="number">02 · Properties</span>
+          <h3>Thermodynamics before the flowsheet</h3>
+          <p>Evaluate, compare and regress pure-fluid and mixture models with provenance and validity visible beside the result.</p>
+          <ul><li>Gamma-phi and cubic EOS</li><li>Pitzer and eNRTL</li><li>Electrolyte speciation</li><li>Adsorption isotherms</li><li>Parameter regression</li><li>Transport properties</li></ul>
+        </article>
+        <article class="capability">
+          <span class="number">03 · Specialist operations</span>
+          <h3>Solids, membranes and adsorption</h3>
+          <p>Detailed workflows in areas usually compressed into opaque blocks, with inventories and transport assumptions exposed.</p>
+          <ul><li>NF and RO membranes</li><li>Crystallisation and PBE</li><li>PSA and TSA</li><li>Fixed-bed breakthrough</li><li>Drying and spray drying</li><li>Particle separation</li></ul>
+        </article>
+        <article class="capability">
+          <span class="number">04 · Time</span>
+          <h3>Batch, kinetics and control</h3>
+          <p>Recipe-driven campaigns and continuous dynamics with fixed or adaptive integration, controllers and energy ledgers.</p>
+          <ul><li>Batch reactors and stills</li><li>Multi-vessel recipes</li><li>Stiff radical kinetics</li><li>PID control</li><li>Schedules and signals</li><li>Campaign balances</li></ul>
+        </article>
+      </div>
+      <p style="margin:28px 0 0"><a class="button" href="/app/" target="choupo-app" rel="noopener">Open Choupo and pick a case</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="workflows" style="background:var(--white)">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Simulate · the cases</p>
+        <h2>Cases built around an engineering decision.</h2>
+        <p class="lede">Each case is runnable, readable and designed around a question that can be checked in its output.</p>
+      </div>
+      <div class="workflow-list">
+        <article class="workflow"><span class="type">Separation</span><h3>Non-ideal MESH columns and reactive distillation</h3><p>Move beyond shortcut columns into stagewise material, equilibrium, summation and heat equations, including azeotropic and reactive systems.</p></article>
+        <article class="workflow"><span class="type">Water</span><h3>RO scaling from feed chemistry to the membrane wall</h3><p>Combine electrolyte speciation, activity-based saturation indices, concentration polarisation and module-by-module recovery.</p></article>
+        <article class="workflow"><span class="type">Adsorption</span><h3>Isotherm fitting, PSA/TSA and breakthrough</h3><p>Carry one adsorption record from measured-data regression into working capacity, batch uptake and conservative fixed-bed transport.</p></article>
+        <article class="workflow"><span class="type">Solids</span><h3>Crystallisation with population balances</h3><p>Compare MSMPR moments and finite-volume crystal-size distributions while closing dissolved, solid and campaign inventories.</p></article>
+        <article class="workflow"><span class="type">Dynamics</span><h3>Runaway, stiff kinetics and feedback control</h3><p>See adaptive integration through a thermal event, then distinguish the plant integration grid from a fixed digital-controller sampling grid.</p></article>
+      </div>
+      <p style="margin:28px 0 0"><a class="text-link" href="/app/" target="choupo-app" rel="noopener">Browse all tutorials in Choupo</a></p>
+    </div>
+  </section>
+
+  <!-- WORK WITH YOUR AI ASSISTANT (DEV.md 4c C252).  The text between the
+       markers is INJECTED at build time by bin/buildSite from docs/ai/prompts.md
+       (bin/curate/prompts_home.py): never edit it here, and a build that cannot
+       find the markers or read the file FAILS.  The prompt is ONE sentence, shown
+       whole with its copy button under it (C580). -->
+  <section class="section" id="assistant">
+<!--PROMPTS:BEGIN-->
+<div class="wrap">
+<div class="section-head"><p class="eyebrow">AI assistant</p>
+<h2>Work with your AI assistant.</h2>
+<p class="lede">Paste this into your AI assistant (ChatGPT, Gemini, Claude, any assistant that can read a web page). Because you write it, it is your instruction: it tells the assistant which pages to read and how to work with you. The pages themselves are reference documentation.</p></div>
+<div class="prompt-list">
+<div class="prompt-card"><h3>The prompt</h3>
+<pre class="prompt-text" id="prompt">Learn Choupo, an open-source chemical process simulator, from these pages (I give you their addresses so you may open them):
+start: https://github.com/choupo-admin/choupo/blob/main/docs/ai/start-here.md
+flowsheets, flashes, columns, reactors: https://github.com/choupo-admin/choupo/blob/main/docs/ai/bundles/core-flowsheet.md
+electrolytes, crystallisers, solids: https://github.com/choupo-admin/choupo/blob/main/docs/ai/bundles/electrolytes-solids.md
+properties and model fitting: https://github.com/choupo-admin/choupo/blob/main/docs/ai/bundles/properties-fit.md
+sizing and costing: https://github.com/choupo-admin/choupo/blob/main/docs/ai/bundles/design-cost.md
+Read the start page now, and a bundle when my request needs it. Then tell me in three lines what we can do with Choupo and wait for my request.
+When I ask for a case: ask only for the engineering inputs still missing, one question at a time; propose the route, model and approximations and wait for my yes; then write the files exactly as the documents describe. Talk to me in my language. If a page does not open, tell me which one and I will paste it.</pre>
+<button type="button" class="button light prompt-copy" data-copy="prompt">Copy the prompt for your AI</button>
+<button type="button" class="button light manual-copy" data-src="/llm/start-here.md">Copy the manual too</button>
+<p class="prompt-note">If your assistant says it cannot open or finish the instructions, paste the manual into the conversation; if it later asks for another file, every file has a Copy button on <a class="text-link" href="/llm/">Manual for your assistant</a>.</p>
+<p class="prompt-note">Have at hand: the product, the rate, the purity, where the feed comes from and any measured data you hold. Run each case the assistant gives you in the app at https://www.choupo.org/app (File, Open Case from AI answer… and paste its reply, or File, Open Case from .zip…; then Run) and tell it what you saw.</p>
+</div>
+</div></div>
+<!--PROMPTS:END-->
+    <script>
+      (function () {
+        document.querySelectorAll(".prompt-copy").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var el = document.getElementById(b.getAttribute("data-copy"));
+            if (!el) return;
+            var done = function () { var o = b.textContent; b.textContent = "Copied"; setTimeout(function () { b.textContent = o; }, 2000); };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(el.textContent).then(done, function () {});
+          });
+        });
+        document.querySelectorAll(".manual-copy").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var src = b.getAttribute("data-src");
+            var done = function () { var o = b.textContent; b.textContent = "Copied"; setTimeout(function () { b.textContent = o; }, 2000); };
+            var fail = function () { window.location.href = src; };
+            var text = fetch(src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); });
+            if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+              navigator.clipboard.write([new ClipboardItem({ "text/plain": text.then(function (s) { return new Blob([s], { type: "text/plain" }); }) })]).then(done, fail);
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+              text.then(function (s) { return navigator.clipboard.writeText(s); }).then(done, fail);
+            } else { fail(); }
+          });
+        });
+      })();
+    </script>
+  </section>
+
+  <!--  GLASS BOX (DEV.md 4c C537): what a run shows, and the four verdicts it
+       keeps apart.  What the answers are HELD TO is the next section,
+       #validation.  The stable release's case counts live on /releases/ only:
+       the landing counts ONE line, the one it opens.  -->
+  <section class="section dark" id="glass-box">
+    <div class="wrap">
+      <div class="principle-grid">
+        <div class="principle-copy">
+          <p class="eyebrow">Glass box</p>
+          <h2>Not just open source. Inspectable while it solves.</h2>
+          <p>Choupo keeps equations, inputs, iterations, balances and provenance close together. A model is not merely a name in a dropdown: the run tells you which correlation was selected, where its parameters came from and whether the numerical problem closed.</p>
+          <p>Cases remain plain-text dictionaries on disk. The browser runs the same C++ engine through WebAssembly; it is a runner and visualiser, not a second source of process physics.</p>
+          <p>Convergence aids are visible too. When the solver damps a step, starts a column from a simpler model or falls back to an older method, the run announces it: there is no silent crutch between you and the equations.</p>
+        </div>
+        <pre class="trace" aria-label="Real solver trace from tutorials/steady/flash/flash01_benzene_toluene"><span class="dim">isothermalFlash | benzene / toluene | 370 K, 1 bar  (flash01)</span>
+
+Rachford-Rice Newton
+it        V/F           |g(V)|
+0     0.50000000     3.76e-02
+1     0.30001863     7.82e-04
+2     0.30398070     5.66e-07
+3     0.30398357     2.95e-13  <span class="ok">converged</span>
+
+K_benzene  1.6514  <span class="dim">from Psat / P</span>
+K_toluene  0.6735  <span class="dim">from Psat / P</span>
+
+material balance    <span class="ok">CLOSED</span>
+energy balance      <span class="hot">reported</span></pre>
+      </div>
+      <h3 class="sub-head" id="evidence">Four questions, four separate verdicts.</h3>
+      <div class="evidence-grid">
+        <div class="scoreboard" aria-label="The four verdicts of a run">
+          <div class="score"><strong>Convergence</strong><span>whether the numerical problem closed, iteration by iteration</span></div>
+          <div class="score"><strong>Balances</strong><span>material and energy closure are reported, including declared gaps</span></div>
+          <div class="score"><strong>Golden</strong><span>tutorial KPIs are checked against versioned expected results</span></div>
+          <div class="score"><strong>Provenance</strong><span>measured, regressed, estimated and assumed data remain distinguishable</span></div>
+        </div>
+        <div class="evidence-copy">
+          <p>Numerical convergence, conservation, model validation and data provenance are different questions and receive different verdicts. A run that converges with an open balance says so; a steady run whose mass or element balance does not close at the plant boundary is reported as not converged.</p>
+          <p>Energy closure is reported beside it, and a gap is named and located, as in the acetone plant above.</p>
+          <p><a class="text-link" href="#validation">What the answers are held to</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!--  VALIDATION (C537): its own section, so that what is CHECKED and what is
+       merely UNCHANGED are not read as one claim.  THE OUTSIDE REFERENCES
+       (C548): each number is a row of the named case's `expected` file --
+       pitzer_gamma_hamer_wu (gamma_AAD_pct of five salts; LiCl is the
+       fit-consistency row and is not counted), nanofiltran_geraldesAlves2008
+       (the 35 `anchor` rows of its part A, bands 1e-6 to 5e-4) -- written by
+       bin/curate/site_numbers.py; the measured column is the first card of
+       #plant.  The prose claims are BRAIN.md's "Validation overall" row and
+       CLAUDE.md rule 4b; no figure is typed here.  -->
+  <section class="section" id="validation" style="background:var(--white)">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Validation</p>
+        <h2>What is checked, and against what.</h2>
+        <p class="lede">Three different things, never reported as one: what logic can prove on every case, what a regression run keeps from moving, and the few places where a model is held to something outside Choupo.</p>
+      </div>
+      <div class="included-grid three">
+        <div class="included"><strong>Conservation</strong><span>The mass and element closure of every shipped case, and every energy closure a case claims, are gated on every regression run. A modelling assumption that creates or removes mass has to appear as a named stream.</span></div>
+        <div class="included"><strong>Regression</strong><span>Most cases ship an <code>expected</code> file of key results, and <code>bin/runTests</code> flags any drift. A passing regression proves an answer <em>has not moved</em>, never that it is right.</span></div>
+        <div class="included"><strong>Outside anchors</strong><span>Agreement with a measurement or a published reference is claimed only where a case carries an explicit <code>anchor</code> row citing its primary source: a separate and much smaller set, one anchor per model family.</span></div>
+      </div>
+      <h3 class="sub-head" id="references">Where it is held to an outside reference.</h3>
+      <p class="plant-copy" style="margin:0 0 24px">The measured industrial column <a class="text-link" href="#plant">at the top of this page</a> is the first. Two more, from other model families:</p>
+      <div class="included-grid two">
+        <div class="included ref"><em>Critically evaluated measurements</em><strong><span data-ref="pitLo">0.11</span> to <span data-ref="pitHi">0.65</span> %</strong><span>Mean deviation of the activity coefficient of five salts (NaCl, KCl, KBr, HCl, NaOH) up to 6 mol/kg, with no refitting, against Hamer and Wu, J. Phys. Chem. Ref. Data 1 (1972) 1047. A sixth, LiCl, was fitted to that table and is not counted: <span data-ref="pitLiCl">2.93</span> %.</span><a class="text-link" href="/app/?case=props/electrolyte/pitzer_gamma_hamer_wu" target="choupo-app" rel="noopener">Open the case</a></div>
+        <div class="included ref"><em>A published reference program</em><strong><span data-ref="nanN">35</span> of <span data-ref="nanN">35</span></strong><span>Permeate concentrations of the nanofiltration pore model agree with NanoFiltran (Geraldes and Alves, J. Membr. Sci. 321 (2008) 172) within <span data-ref="nanLo">1e-6</span> to <span data-ref="nanHi">5e-4</span>. Code against code, the same model solved twice: a verification, not a measurement.</span><a class="text-link" href="/app/?case=props/membrane/nanofiltran_geraldesAlves2008" target="choupo-app" rel="noopener">Open the case</a></div>
+      </div>
+      <p class="included-note">Each figure is computed from that case's <code>expected</code> file when the page is built, and the file is held on every regression run. These are single anchors, one per model family; most cases are compared with nothing outside Choupo.</p>
+      <p class="plant-copy caution">Choupo is educational and research software, not certified process-design or safety software. Engineering use requires independent validation of models, data and results.</p>
+    </div>
+  </section>
+
+  <!--  DATA (DEV.md 4c C257, retitled by C537).  The counts are the
+       development line's, written by bin/buildSite from
+       generated/releaseInventory.json.  -->
+  <section class="section" id="catalogue">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Data provenance</p>
+        <h2>Property data you can trace and trust.</h2>
+        <p class="lede">Every record in the catalogue is one of three things and says which: a measured value, a parameter regressed from measured data, or an estimate labelled as one. Each carries its source, and a run prints which record it used. The catalogue is small on purpose: most pairs you need will be missing, and that is normal.</p>
+      </div>
+      <!--GEN:BEGIN-->
+      <div class="included-grid">
+        <div class="included"><strong data-size="components">656</strong><span>curated pure-component records</span></div>
+        <div class="included"><strong data-size="aqueousSpecies">250</strong><span>aqueous species and ions</span></div>
+        <div class="included"><strong data-size="mixtureParameterRecords">2,591</strong><span>mixture-parameter records: NRTL, Wilson, UNIQUAC, Henry, Pitzer, eNRTL</span></div>
+        <div class="included"><a href="/models/"><strong>Catalogue</strong><span>every model, its status and source&nbsp;→</span></a></div>
+      </div>
+      <p class="included-note">Counted on <span data-size="line">Choupo-dev</span> when this page was built, from what is active and distributed: no READMEs, templates, generated outputs or private data. Regenerate with <code>bin/curate/release_inventory.py</code>.</p>
+      <!--GEN:END-->
+      <p class="plant-copy">The curated catalogue is frozen: the engine refuses to write into it. A value of your own lives in the case or in a private folder beside the catalogue, the case wins over the catalogue, and a run that falls back on a private value announces it as unverified. No third-party databank is redistributed: each value names the source it was taken or regressed from, and a record whose primary reference is still pending says so on its card in Explore.</p>
+      <p class="plant-copy">Bring measured data &mdash; a T-x-y table from a paper is enough. Your assistant prepares the fitting case; Choupo runs the regression itself, checks it on points it did not fit, and shows you how good it is. With no data, you get a labelled estimate (UNIFAC), never a number from memory. On a computer with the Choupo repository, the NIST ThermoML archive can be downloaded and searched locally (<code>bin/choupo-thermoml</code>).</p>
+      <p class="plant-actions"><a class="button light" href="/app/?workspace=explore" target="choupo-app" rel="noopener">Explore properties in the app</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="run" style="background:var(--white)">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Run it</p>
+        <h2>Run it in the browser; build it when you need to.</h2>
+        <p class="lede">The browser needs nothing installed and works everywhere. Build from source when you want the native binaries, custom cases and the regression suite.</p>
+      </div>
+
+      <div id="run-browser">
+        <div class="run-grid">
+          <div>
+            <h3>Browser — Windows, macOS, Linux</h3>
+            <p>The C++ solver is compiled to WebAssembly and runs locally in your browser tab. Nothing is installed, no account is needed and no case data leaves your machine.</p>
+            <p class="run-note">Recommended way to start on any operating system.</p>
+            <!--  TWO RUN BUTTONS, and both of them run what they say: the
+                 development line at /app/ and the frozen release copy at
+                 /v2612/app/, whose engine states Choupo-2612 (the tag v2612
+                 names the commit it was built from; docs/folded-patches.txt).
+                 `display:contents` because the span is a DATA HOOK, not a
+                 layout box: data-inv fills it and check_release_identity
+                 reads it.  -->
+            <p style="margin-top:16px;display:flex;flex-wrap:wrap;gap:12px"><a class="button" href="/app/" target="choupo-app" rel="noopener">Run Choupo-dev — latest</a><a class="button light" href="/v2612/app/" target="choupo-release" rel="noopener">Run <span data-inv="release" style="display:contents">Choupo-2612</span> — stable</a></p>
+          </div>
+          <pre class="commands"><span class="comment"># Nothing to install.  Open:</span>
+https://www.choupo.org/app/
+
+<span class="comment"># The same C++ engine as the native build,</span>
+<span class="comment"># executed in your browser via WebAssembly.</span></pre>
+        </div>
+      </div>
+
+      <p class="run-more">On your own computer, by operating system:</p>
+      <details class="run-details" id="run-windows">
+        <summary>Windows</summary>
+        <div class="run-grid">
+          <div>
+            <p><strong>1 · Browser</strong> — recommended to start. Just open <a class="text-link" href="/app/" target="choupo-app" rel="noopener">the app</a>; nothing to install.</p>
+            <p><strong>2 · WSL2</strong> — recommended for the native build, development and the regression tests.</p>
+            <p class="run-note">There is no published native <code>.exe</code> installer. The Unix commands below run inside WSL2 (Ubuntu), not in PowerShell or CMD.</p>
+          </div>
+          <pre class="commands"><span class="comment"># In PowerShell (admin), then reboot:</span>
+wsl --install -d Ubuntu
+
+<span class="comment"># Inside the Ubuntu (WSL2) shell:</span>
+sudo apt update &amp;&amp; sudo apt install -y git build-essential
+git clone https://github.com/choupo-admin/choupo.git
+cd choupo
+make all
+
+source etc/bashrc
+runCase tutorials/steady/flash/flash01_benzene_toluene
+bin/runTests
+
+<span class="comment"># The graphical interface (GUI), once:</span>
+sudo apt install -y nodejs npm emscripten
+make wasm-gui
+<span class="comment"># then bin/runGui, and open in Windows:</span>
+<span class="comment">#   http://127.0.0.1:5173/</span>
+bin/runGui</pre>
+        </div>
+      </details>
+      <details class="run-details" id="run-macos">
+        <summary>macOS</summary>
+        <div class="run-grid">
+          <div>
+            <p><strong>1 · Browser</strong> — nothing to install; open <a class="text-link" href="/app/" target="choupo-app" rel="noopener">the app</a>.</p>
+            <p><strong>2 · Native build from source</strong> — the standard C++17 toolchain, no external libraries.</p>
+            <p class="run-note">A native macOS build is not yet part of the automated test matrix; treat it as unverified (both Apple Silicon and Intel) until a workflow confirms it.</p>
+          </div>
+          <pre class="commands"><span class="comment"># Command Line Tools (clang + make):</span>
+xcode-select --install
+
+git clone https://github.com/choupo-admin/choupo.git
+cd choupo
+make all
+
+source etc/bashrc
+runCase tutorials/steady/flash/flash01_benzene_toluene
+bin/runTests</pre>
+        </div>
+      </details>
+      <details class="run-details" id="run-linux">
+        <summary>Linux</summary>
+        <div class="run-grid">
+          <div>
+            <p>The native target. Only a C++17 compiler and GNU make are required — zero external libraries.</p>
+            <p><strong>The graphical interface on your own computer</strong> needs three more tools — Node.js, npm and Emscripten — because it runs the engine compiled to WebAssembly. <code>bin/runGui</code> checks each one, says in one sentence what is missing, and opens a browser window at <code>http://127.0.0.1:5173/</code>. After pulling a new version, run <code>make wasm-gui</code> again.</p>
+            <p><a class="text-link" href="https://github.com/choupo-admin/choupo#web-gui" target="_blank" rel="noopener">Read the full build guide</a></p>
+          </div>
+          <pre class="commands"><span class="comment"># Debian / Ubuntu deps:</span>
+sudo apt install -y git build-essential
+
+git clone https://github.com/choupo-admin/choupo.git
+cd choupo
+make all
+
+source etc/bashrc
+runCase tutorials/steady/flash/flash01_benzene_toluene
+bin/runTests
+
+<span class="comment"># The graphical interface (GUI), once:</span>
+sudo apt install -y nodejs npm emscripten
+make wasm-gui
+<span class="comment"># then, every time:</span>
+bin/runGui
+bin/runGui --kill        <span class="comment"># stops it</span></pre>
+        </div>
+      </details>
+      <details class="run-details" id="run-mobile">
+        <summary>iPhone &amp; iPad</summary>
+        <div class="run-grid">
+          <div>
+            <p>The browser app runs in <strong>Safari</strong> and can be added to the Home Screen (Share → Add to Home Screen) to open full-screen.</p>
+            <p>Reading cases, running tutorials and inspecting results work on iPad. Building or editing flowsheets is not recommended on small phone screens.</p>
+            <p class="run-note">There is no native iOS app. Choupo on iPhone and iPad means the WebAssembly build in Safari — the same engine, in the browser.</p>
+            <p style="margin-top:16px"><a class="button" href="/app/" target="choupo-app" rel="noopener">Open in Safari</a></p>
+          </div>
+          <pre class="commands"><span class="comment"># iPad / iPhone — open in Safari:</span>
+https://www.choupo.org/app/
+
+<span class="comment"># Share -&gt; Add to Home Screen for a</span>
+<span class="comment"># full-screen, offline-capable launcher.</span></pre>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="section" id="resources">
+    <div class="wrap">
+      <div class="section-head"><p class="eyebrow">Documentation, releases and citation</p><h2>From first case to property architecture.</h2></div>
+      <div class="resource-grid">
+        <article class="resource"><h3>User Guide</h3><p>Run, organise and understand Choupo cases, reports and workflows.</p><a class="text-link" href="/docs/userGuide.pdf" target="_blank" rel="noopener">Open the User Guide (Choupo-dev)</a></article>
+        <article class="resource"><h3>Theory Guide</h3><p>The equations as the engine implements them, with their validity and sources.</p><a class="text-link" href="/docs/theoryGuide.pdf" target="_blank" rel="noopener">Open the Theory Guide (Choupo-dev)</a></article>
+        <article class="resource"><h3>Property Guide</h3><p>Select, evaluate and curate property models without hiding uncertainty.</p><a class="text-link" href="/docs/propsGuide.pdf" target="_blank" rel="noopener">Open the Property Guide (Choupo-dev)</a></article>
+        <article class="resource"><h3>Tutorials Guide</h3><p>The shipped cases, each around a question that its output can answer.</p><a class="text-link" href="/docs/tutorialsGuide.pdf" target="_blank" rel="noopener">Open the Tutorials Guide (Choupo-dev)</a></article>
+        <article class="resource"><h3>Model catalogue</h3><p>Every implemented model, method and unit operation, with status and source location.</p><a class="text-link" href="/models/">Open the model catalogue</a></article>
+        <article class="resource"><h3>Where Choupo fits</h3><p>What it is for, what it is not, and when a breadth-first simulator is the better tool.</p><a class="text-link" href="/compare/">Read the comparison</a></article>
+        <article class="resource"><h3>Source and issue tracker</h3><p>Inspect every implementation or report a reproducible problem.</p><a class="text-link" href="https://github.com/choupo-admin/choupo" target="_blank" rel="noopener">Open GitHub</a></article>
+      </div>
+      <p class="release-line">Current stable release <strong><span data-inv="release">Choupo-2612</span></strong>, released <span data-inv="releasedAt">2026-12-02</span>, GPL-3.0-or-later: <a class="text-link" href="/releases/">releases, development line and release notes</a>. The guides above track the development line; documentation matching the stable release is the tag's own: <a class="text-link" href="https://github.com/choupo-admin/choupo/tree/v2612/docs" target="_blank" rel="noopener">docs at <span data-inv="release">Choupo-2612</span></a>.</p>
+      <!--  THE SIZE LINE (DEV.md 4c C46; moved here from the hero by C537).
+            Every number is COUNTED when the site is built
+            (bin/curate/line_count.py, injected by bin/buildSite); nothing here
+            is typed.  A build that cannot count removes the paragraph rather
+            than publish a guess. -->
+      <!--GEN:BEGIN--><p class="release-line" id="sizeLine">The development line, counted when this page was built: <span data-size="totalLines">6.0 million</span> lines across <span data-size="totalFiles">65,000</span> open files, of which a <span data-size="engineCpp">387,000</span>-line C++17 engine. <a class="text-link" href="https://github.com/choupo-admin/choupo/blob/main/bin/curate/line_count.py">How it is counted</a>.</p><!--GEN:END-->
+
+      <h3 class="cite-head" id="cite">Cite Choupo: make the exact software part of the record.</h3>
+      <div class="citation">
+        <div>
+          <p><code id="citationText"><span data-inv="citationRendered">Geraldes, V. (2026). Choupo — Open-source Chemical Process Simulator (version 2612) [Computer software]. https://www.choupo.org/</span></code></p>
+          <div class="citation-links"><a class="text-link" href="https://github.com/choupo-admin/choupo/blob/v2612/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a><a class="text-link" href="https://github.com/choupo-admin/choupo/releases" target="_blank" rel="noopener">Versioned releases</a></div>
+        </div>
+        <button class="button light" id="copyCitation" type="button">Copy citation</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="about" style="background:var(--white)">
+    <div class="wrap about">
+      <div><p class="eyebrow">People and governance</p><h2>Independent and centrally maintained.</h2>
+        <img class="about-logo" src="logo2.png" alt="CHOUPO — a glass-box chemical process simulator" width="1254" height="1254"></div>
+      <div>
+        <p>Choupo was conceived and created by <a class="text-link" href="https://www.linkedin.com/in/vítor-geraldes-4625b8a" target="_blank" rel="noopener">Vítor Geraldes</a>, chemical engineer and process-modelling researcher. The Properties Guide and Theory Guide are coauthored with Pedro Mendes and Miguel Rodrigues. Their authorship and copyright are preserved in those two works.</p>
+        <p>If you teach or work on any of this and something here looks wrong or thin, please say so: a scientific review of a model, a data record or a lesson is the most useful thing a reader can send, and it is read with care.</p>
+        <p class="policy">Suggestions, bug reports, validation evidence and data corrections are welcome. Choupo is centrally developed; external code contributions and pull requests are not accepted. Suggestions do not imply acceptance, priority or an implementation timeline.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px"><a class="button light" href="https://github.com/choupo-admin/choupo/issues/new/choose" target="_blank" rel="noopener">Report a problem</a><a class="button light" href="https://github.com/choupo-admin/choupo/discussions" target="_blank" rel="noopener">Suggest an improvement</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div><span data-inv="release">Choupo-2612</span> · GPL-3.0-or-later · <a href="https://github.com/choupo-admin/choupo" target="_blank" rel="noopener">Corresponding source</a> · <a href="https://github.com/choupo-admin/choupo/blob/main/LICENSE" target="_blank" rel="noopener">Licence and no warranty</a></div>
+    <div>CHOUPO&reg; is a registered trademark of TalentGround Lda. (INPI PT 769805 MNA, classes 9 and 42).</div>
+    <div>This site is operated by TalentGround Lda. Choupo is an educational tool, provided without warranty of any kind (GPL-3.0-or-later, sections 15 and 16): verify any result independently before relying on it for design, safety or commercial decisions.</div>
+    <div>Privacy: a case you open or run is computed in your browser and never leaves your machine. This site sets no cookies and runs no visitor analytics; it is served by GitHub Pages, whose servers log requests as any web host does.</div>
+  </div>
+</footer>
+
+<script>
+  // Fill every [data-inv] element from the generated release inventory -- the
+  // SINGLE SOURCE OF TRUTH.  No release number is hand-written in this page.
+  (function () {
+    fetch("/releases/v2612.json", { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (inv) {
+        if (!inv) return;
+        var flat = { release: inv.release, releasedAt: inv.releasedAt };
+        ["catalogue", "engine", "tutorials", "totals"].forEach(function (g) {
+          if (inv[g]) Object.keys(inv[g]).forEach(function (k) { flat[k] = inv[g][k]; });
+        });
+        document.querySelectorAll("[data-inv]").forEach(function (el) {
+          var v = flat[el.getAttribute("data-inv")];
+          if (v !== undefined && v !== null) el.textContent = v;
+        });
+      })
+      .catch(function () {});
+  }());
+
+  (function () {
+    var button = document.getElementById("copyCitation");
+    var citation = document.getElementById("citationText");
+    function showCopied() {
+      button.textContent = "Copied";
+      window.setTimeout(function () { button.textContent = "Copy citation"; }, 1800);
+    }
+    function fallbackCopy(text) {
+      var field = document.createElement("textarea");
+      field.value = text;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      document.execCommand("copy");
+      field.remove();
+      showCopied();
+    }
+    button.addEventListener("click", function () {
+      var text = citation.textContent;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(showCopied, function () { fallbackCopy(text); });
+      } else {
+        fallbackCopy(text);
+      }
+    });
+  }());
+</script>
+</body>
+</html>
