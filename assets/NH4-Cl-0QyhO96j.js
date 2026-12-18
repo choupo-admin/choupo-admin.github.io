@@ -1,0 +1,80 @@
+const e=`/*--------------------------------*- Choupo -*--------------------------------*\\
+  Pitzer binary ion-interaction parameters --- Li(+) / Cl(-) in aqueous
+  solution.
+  Role: the beta0 / beta1 / Cphi set (alpha1 2.0) of the Pitzer virial
+  expansion -- the cation-anion second and third virial coefficients behind
+  the mean activity and osmotic coefficients of the Li-Cl pair, consumed by
+  the pitzer (single-salt VLE) and pitzerHMW (multi-ion speciation) activity
+  engines.
+  Source: REFIT to Hamer & Wu 1972 gamma_pm + Farelo (JCED 50, 2005, 1470)
+  saturation, valid to ~19 mol/kg (max ~10%) -- full provenance string in the
+  source entry below.
+\\*-----------------------------------------------------------------------------*/
+recordType electrolytePairParameters;
+schemaVersion 1;
+
+model pitzer;
+tCorrelationForm linearSlopes;   // DECLARED: the slopes are the calorimetric ones of Silvester & Pitzer 1978 (see provenance)
+
+pair { cation Li; anion Cl; }
+
+parameters
+{
+    beta0 0.17;
+    beta1 0.278;
+    beta2 0.0;
+    Cphi -0.0026;
+    alpha1 2.0;
+    alpha2 12.0;
+    dbeta0_dT -0.0001685;
+    dbeta1_dT 0.0005366;
+    dCphi_dT -4.52e-05;
+    lphiValidityMax 6.4;
+}
+
+source "REFIT to Hamer & Wu 1972 gamma_pm + Farelo (JCED 50, 2005, 1470) saturation, valid to ~19 mol/kg (max ~10%); the negative Cphi tames the high-m blow-up. Supersedes the Appelo 2014 low-m (<6 mol/kg) fit for concentrated LiCl.";
+
+provenance
+{
+    origin        literature;
+    source        "25 C values: see the record's source line; temperature slopes: Silvester & Pitzer, J. Solution Chem. 7 (1978) 327-337 (Thermodynamics of Electrolytes X), Table I, p. 332: LiCl, printed x1e4, x1e4, x1e5 (as printed)";
+    method        "slopes transcribed from the paper's table page image (200 dpi); no calculation beyond the stated division";
+    fitBasis      inSample;   // the paper's own calorimetric fit
+    validity
+    {
+        temperature { min 278.15 K; max 318.15 K; }
+        molality    { min 0.0; max 6.4; }   // mol/kg: the paper's max m for the SLOPES
+        note        "the 25 C values hold at 298.15 K; the slopes are the paper's own window of ten to twenty degrees (p. 334: beyond it the second derivative or the heat capacity of the solution matters) -- The 25 C set of THIS record is a refit to 19 mol/kg (beta0 0.17, beta1 0.278, Cphi -0.0026), not the paper's 6.4 mol/kg set the slopes were fitted with: above 6.4 mol/kg the slopes are an extrapolation in molality.";
+    }
+}
+`,n=`/*--------------------------------*- Choupo -*--------------------------------*\\
+  Pitzer binary ion-interaction parameters --- NH4(+) / Cl(-) in aqueous
+  solution.
+  Role: the beta0 / beta1 / Cphi set (alpha1 2.0) of the Pitzer virial
+  expansion -- the cation-anion second and third virial coefficients behind
+  the mean activity and osmotic coefficients of the NH4-Cl pair, consumed by
+  the pitzer (single-salt VLE) and pitzerHMW (multi-ion speciation) activity
+  engines.
+  Source: Pitzer & Mayorga, J. Phys. Chem. 77 (1973) 2300 -- single-
+  electrolyte fit (PRIMARY) -- full provenance string in the source entry
+  below.
+\\*-----------------------------------------------------------------------------*/
+recordType electrolytePairParameters;
+schemaVersion 1;
+
+model pitzer;
+
+pair { cation NH4; anion Cl; }
+
+parameters
+{
+    beta0 0.0522;
+    beta1 0.1918;
+    beta2 0.0;
+    Cphi -0.00301;
+    alpha1 2.0;
+    alpha2 12.0;
+}
+
+source "Pitzer & Mayorga, J. Phys. Chem. 77 (1973) 2300 -- single-electrolyte fit (PRIMARY); predicted NH4Cl saturation validated vs Farelo, Fernandes & Avelino, J. Chem. Eng. Data 50 (2005) 1470 (7.35 mol/kg, 298.15 K)";
+`;export{n as _,e as a};
