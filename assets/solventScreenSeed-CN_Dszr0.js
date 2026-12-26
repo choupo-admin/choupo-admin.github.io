@@ -1,0 +1,1 @@
+import{hW as t,jq as o}from"./index-DMhw8Aql.js";function s(e,r){if(e.length!==1)return null;const n=e[0];return t(n,r)?.hasHansen?n:null}function c(e){return`${o("solvent-screen")}&solute=${encodeURIComponent(e)}`}function u(e){try{return new URLSearchParams(e).get("solute")??""}catch{return""}}function l(e){return`Choose a solvent for ${e}`}export{s as a,u as b,c,l as s};

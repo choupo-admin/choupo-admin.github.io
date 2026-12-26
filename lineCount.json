@@ -1,0 +1,58 @@
+{
+ "definition": "every line (comments and blanks included) of every git-tracked UTF-8 text file",
+ "totalFiles": 70263,
+ "totalLines": 6725026,
+ "groupEstimateCompounds": 28447,
+ "buckets": {
+  "engineCpp": {
+   "label": "engine C++ (src/)",
+   "files": 1303,
+   "lines": 424858
+  },
+  "gui": {
+   "label": "browser GUI (TypeScript/React)",
+   "files": 2263,
+   "lines": 748374
+  },
+  "tutorials": {
+   "label": "tutorial cases (dictionaries)",
+   "files": 15495,
+   "lines": 797505
+  },
+  "groupEstimates": {
+   "label": "group-contribution estimate records",
+   "files": 28569,
+   "lines": 1224843
+  },
+  "curatedData": {
+   "label": "curated data records (data/standards)",
+   "files": 5513,
+   "lines": 540469
+  },
+  "otherData": {
+   "label": "other data files",
+   "files": 14375,
+   "lines": 2008367
+  },
+  "tools": {
+   "label": "gates and curation tools",
+   "files": 1078,
+   "lines": 338490
+  },
+  "manuals": {
+   "label": "manuals (LaTeX)",
+   "files": 31,
+   "lines": 125946
+  },
+  "docs": {
+   "label": "design records and docs",
+   "files": 1251,
+   "lines": 304580
+  },
+  "rest": {
+   "label": "build, scripts, site and the rest",
+   "files": 385,
+   "lines": 211594
+  }
+ }
+}
