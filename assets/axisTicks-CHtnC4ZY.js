@@ -1,0 +1,1 @@
+function p(o,c,e=5){const n=c-o;if(!(n>0))return[o];const i=n/e,r=Math.pow(10,Math.floor(Math.log10(i))),s=[1,2,5,10].map(t=>t*r).find(t=>n/t<=e+.5)??10*r,a=[];for(let t=Math.ceil(o/s)*s;t<=c+1e-9*n;t+=s)a.push(Number(t.toPrecision(12)));return a}export{p as n};
